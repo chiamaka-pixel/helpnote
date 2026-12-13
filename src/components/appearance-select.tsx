@@ -28,7 +28,20 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function AppearanceSelect({ className }: { className?: string }) {
+export function applyThemePreference(value: ThemePreference) {
+  document.documentElement.dataset.theme = value;
+  try {
+    localStorage.setItem(themeStorageKey, value);
+  } catch {
+    // The current page still works when storage is unavailable.
+  }
+  window.dispatchEvent(new Event(changeEvent));
+}
+
+export function AppearanceSelect({ className, onPreferenceChange }: {
+  className?: string;
+  onPreferenceChange?: (value: ThemePreference) => void;
+}) {
   const id = useId();
   const preference = useSyncExternalStore<ThemePreference | null>(subscribe, getPreference, () => null);
 
@@ -41,13 +54,8 @@ export function AppearanceSelect({ className }: { className?: string }) {
         onChange={(event) => {
           const value = event.currentTarget.value;
           if (!isThemePreference(value)) return;
-          document.documentElement.dataset.theme = value;
-          try {
-            localStorage.setItem(themeStorageKey, value);
-          } catch {
-            // The current page still works when storage is unavailable.
-          }
-          window.dispatchEvent(new Event(changeEvent));
+          applyThemePreference(value);
+          onPreferenceChange?.(value);
         }}
       >
         {themeOptions.map((value) => <option key={value} value={value}>{themeLabels[value]}</option>)}

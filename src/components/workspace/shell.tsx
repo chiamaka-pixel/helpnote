@@ -7,7 +7,9 @@ import { AudioLines, CheckSquare, FileText, Folder, LayoutGrid, Menu, PanelLeftC
 import { AppearanceSelect } from "@/components/appearance-select";
 import { BrandMark, Wordmark } from "@/components/brand";
 import { Button, IconButton } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
 import { Dialog } from "@/components/ui/overlays";
+import type { WorkspaceData } from "./model";
 import { WorkspaceProvider, useWorkspace } from "./session";
 
 const navigation = [
@@ -36,7 +38,7 @@ function Personal({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Link className="ws-personal" href="/settings" onClick={onNavigate}>
       <span className="ws-avatar"><UserRound size={16} aria-hidden="true" /></span>
-      <span className="ws-personal-text"><strong>Personal workspace</strong><small>Session only</small></span>
+      <span className="ws-personal-text"><strong>Personal workspace</strong><small>Private workspace</small></span>
     </Link>
   );
 }
@@ -44,7 +46,8 @@ function Personal({ onNavigate }: { onNavigate?: () => void }) {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { createNote } = useWorkspace();
+  const { createNote, busy, updatePreferences, operationError, clearError, saves } = useWorkspace();
+  const failed = Object.entries(saves.statuses).filter(([, { status }]) => status === "error");
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const current = navigation.find(({ href }) => href === pathname);
@@ -85,7 +88,7 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
         <Navigation pathname={pathname} />
         <div className="ws-sidebar-bottom">
-          <AppearanceSelect className="ws-sidebar-theme" />
+          <AppearanceSelect className="ws-sidebar-theme" onPreferenceChange={(theme) => updatePreferences({ theme })} />
           <Personal />
         </div>
       </aside>
@@ -95,7 +98,7 @@ function Shell({ children }: { children: ReactNode }) {
             <div className="ws-mobile-nav">
               <Dialog open={drawer} onOpenChange={setDrawer} className="ws-nav-drawer" trigger={<IconButton aria-label="Open navigation"><Menu aria-hidden="true" /></IconButton>} title="Workspace" description="Navigate your HelpNote workspace.">
                 <Navigation pathname={pathname} onNavigate={() => setDrawer(false)} />
-                <AppearanceSelect className="ws-sidebar-theme" /><Personal onNavigate={() => setDrawer(false)} />
+                <AppearanceSelect className="ws-sidebar-theme" onPreferenceChange={(theme) => updatePreferences({ theme })} /><Personal onNavigate={() => setDrawer(false)} />
               </Dialog>
             </div>
             <span className="ws-header-breadcrumb">Workspace <span aria-hidden="true">/</span></span>
@@ -104,15 +107,29 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="ws-header-actions">
             <Link className="hn-button hn-icon-button" data-variant="ghost" href="/search" aria-label="Search workspace" title="Search workspace (Ctrl or ⌘ + K)"><Search size={18} aria-hidden="true" /></Link>
             {creation && <Link className="hn-button ws-header-create" href={creation.href}><Plus aria-hidden="true" />{creation.label}</Link>}
-            {(pathname === "/" || pathname === "/notes") && <Button className="ws-header-create" onClick={() => router.push(`/notes?id=${createNote()}`)}><Plus aria-hidden="true" />New note</Button>}
+            {(pathname === "/" || pathname === "/notes") && <Button className="ws-header-create" loading={busy.includes("create-note")} onClick={async () => {
+              const id = await createNote();
+              if (id) router.push(`/notes?id=${id}`);
+            }}><Plus aria-hidden="true" />New note</Button>}
           </div>
         </header>
-        <main id="workspace-content" tabIndex={-1}>{children}</main>
+        <main id="workspace-content" tabIndex={-1}>
+          {(operationError || failed.length > 0) && <div className="ws-page ws-save-alerts">
+            {operationError && <Alert tone="error" announce="assertive" title={operationError}><Button variant="ghost" onClick={clearError}>Dismiss</Button></Alert>}
+            {failed.length > 0 && <Alert tone="error" announce="assertive" title="Some changes could not be saved">
+              {failed.some(([, entry]) => entry.conflict) && <p>A note changed elsewhere or was deleted. Copy your unsaved edits before reloading the workspace.</p>}
+              {failed.some(([, entry]) => !entry.conflict) && <Button variant="outline" onClick={() => failed.forEach(([key, entry]) => {
+                if (!entry.conflict) saves.retry(key);
+              })}>Retry saves</Button>}
+            </Alert>}
+          </div>}
+          {children}
+        </main>
       </div>
     </div>
   );
 }
 
-export function WorkspaceShell({ children }: { children: ReactNode }) {
-  return <WorkspaceProvider><Shell>{children}</Shell></WorkspaceProvider>;
+export function WorkspaceShell({ children, initial }: { children: ReactNode; initial: WorkspaceData }) {
+  return <WorkspaceProvider initial={initial}><Shell>{children}</Shell></WorkspaceProvider>;
 }

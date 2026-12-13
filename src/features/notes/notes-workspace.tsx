@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, FileText, Folder, Pin, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Pin, Plus, Search, Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
 import { FormLabel, Select, TextInput } from "@/components/ui/fields";
 import { Dialog, DialogClose } from "@/components/ui/overlays";
@@ -11,12 +11,10 @@ import { PageIntro, WorkspaceEmpty } from "@/components/workspace/shared";
 import { useWorkspace, type Note } from "@/components/workspace/session";
 import { NoteEditor } from "./note-editor";
 
-const categories = ["Personal", "Work", "Ideas"];
-
 export function NotesWorkspace() {
   const params = useSearchParams();
   const selectedId = params.get("id");
-  const { notes, projects, createNote, updateNote, removeNote } = useWorkspace();
+  const { notes, projects, categoryNames: categories, createNote, updateNote, removeNote, busy, saves } = useWorkspace();
   const selected = notes.find((note) => note.id === selectedId);
   const [query, setQueryText] = useState("");
   const [category, setCategory] = useState("");
@@ -27,7 +25,11 @@ export function NotesWorkspace() {
   const pinned = filtered.filter((note) => note.pinned);
   const unpinned = filtered.filter((note) => !note.pinned);
 
-  const newNote = () => setQuery({ id: createNote() });
+  const newNote = async () => {
+    const id = await createNote();
+    if (id) setQuery({ id });
+  };
+  const save = selected ? saves.statuses[selected.id]?.status : undefined;
 
   function list(items: Note[]) {
     return <ul className="ws-rows ws-note-rows">{items.map((note) => (
@@ -45,7 +47,7 @@ export function NotesWorkspace() {
       <PageIntro title="My Notes" description="Capture ideas, write freely, and turn plans into checklists." />
       <div className="ws-split ws-notes-split" data-selected={Boolean(selected) || undefined}>
         <section className="ws-list-pane" aria-labelledby="notes-list-title">
-          <div className="ws-pane-head"><h2 id="notes-list-title">Notes</h2><IconButton variant="outline" aria-label="Create note" onClick={newNote}><Plus aria-hidden="true" /></IconButton></div>
+          <div className="ws-pane-head"><h2 id="notes-list-title">Notes</h2><IconButton variant="outline" aria-label="Create note" loading={busy.includes("create-note")} onClick={newNote}><Plus aria-hidden="true" /></IconButton></div>
           <div className="ws-search-field"><Search size={17} aria-hidden="true" /><TextInput type="search" aria-label="Search notes" placeholder="Find a note…" value={query} onChange={(event) => setQueryText(event.target.value)} /></div>
           <div className="ws-filter-pair">
             <Select aria-label="Note category" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">All categories</option>{categories.map((name) => <option key={name}>{name}</option>)}</Select>
@@ -63,16 +65,16 @@ export function NotesWorkspace() {
             <>
               <div className="ws-pane-head ws-note-meta">
                 <Button className="ws-note-back" variant="ghost" onClick={() => setQuery({ id: null })}><ArrowLeft aria-hidden="true" /> Notes</Button>
-                <span className="ws-session-label">Session draft</span>
+                <span className="ws-session-label" role="status">{save === "saving" ? "Saving…" : save === "error" ? "Unsaved changes" : "Saved"}</span>
                 <div className="ws-inline-actions">
                   <IconButton variant="ghost" aria-label={selected.pinned ? "Unpin note" : "Pin note"} title={selected.pinned ? "Unpin note" : "Pin note"} aria-pressed={selected.pinned} onClick={() => updateNote(selected.id, { pinned: !selected.pinned })}><Pin aria-hidden="true" /></IconButton>
-                  <Dialog trigger={<IconButton aria-label="Delete note" title="Delete note"><Trash2 aria-hidden="true" /></IconButton>} title="Delete this draft?" description="This removes the note from the current session."
-                    footer={<><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><DialogClose asChild><Button variant="destructive" onClick={() => { removeNote(selected.id); setQuery({ id: null }); }}>Delete note</Button></DialogClose></>} />
+                  <Dialog trigger={<IconButton aria-label="Delete note" title="Delete note" disabled={saves.has(selected.id) || busy.includes(selected.id)}><Trash2 aria-hidden="true" /></IconButton>} title="Delete this note?" description="This permanently removes the note from your workspace."
+                    footer={<><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><DialogClose asChild><Button variant="destructive" onClick={async () => { if (await removeNote(selected.id)) setQuery({ id: null }); }}>Delete note</Button></DialogClose></>} />
                 </div>
               </div>
               <div className="ws-note-title">
                 <FormLabel className="sr-only" htmlFor="note-title">Note title</FormLabel>
-                <TextInput id="note-title" className="ws-title-input" placeholder="Untitled note" value={selected.title} onChange={(event) => updateNote(selected.id, { title: event.target.value })} />
+                <TextInput id="note-title" className="ws-title-input" placeholder="Untitled note" maxLength={180} value={selected.title} onChange={(event) => updateNote(selected.id, { title: event.target.value })} />
                 <div className="ws-note-attributes">
                   <Select aria-label="Category for this note" value={selected.category} onChange={(event) => updateNote(selected.id, { category: event.target.value })}><option value="">No category</option>{categories.map((name) => <option key={name}>{name}</option>)}</Select>
                   <Select aria-label="Project for this note" value={selected.projectId} onChange={(event) => updateNote(selected.id, { projectId: event.target.value })}><option value="">No project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}</Select>
@@ -87,14 +89,13 @@ export function NotesWorkspace() {
               <div className="ws-pane-empty">
                 <span className="ws-large-icon"><FileText size={27} aria-hidden="true" /></span>
                 <h2>{selectedId ? "Draft unavailable" : "A blank page awaits"}</h2>
-                <p>{selectedId ? "Drafts are available in the session where you create them." : "Create a draft or choose a note to start writing."}</p>
-                <Button onClick={newNote}><Plus aria-hidden="true" /> New note</Button>
+                <p>{selectedId ? "This note is no longer available." : "Create a draft or choose a note to start writing."}</p>
+                <Button loading={busy.includes("create-note")} onClick={newNote}><Plus aria-hidden="true" /> New note</Button>
               </div>
             </>
           )}
         </section>
       </div>
-      <p className="ws-footnote"><Folder size={15} aria-hidden="true" /> Drafts stay in this tab until you reload or close it.</p>
     </div>
   );
 }

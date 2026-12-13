@@ -71,7 +71,7 @@ Use display type sparingly. Page and section roles provide the hierarchy for fun
 
 Dark is the initial mode. The native Appearance select offers Dark, Light and System. A short script in the document head reads `helpnote-appearance` from local storage before paint. The root's initial server value is dark and its theme attribute is the pre-hydration override. React reserves space for the select and reveals it with the correct value after hydration. A change applies immediately and persists when storage is available. Open preview controls synchronize across tabs through storage events.
 
-System mode follows live OS changes through CSS `color-scheme` and `light-dark()`. The appearance tokens target current browsers with `light-dark()` support. Theme changes swap text and fills together to keep contrast while switching. The select works without an account, service or database.
+System mode follows live OS changes through CSS `color-scheme` and `light-dark()`. The appearance tokens target current browsers with `light-dark()` support. Theme changes swap text and fills together to keep contrast while switching. The select works before sign-in. The workspace applies the saved account preference after authenticated loading and persists changes to the account while applying them immediately in the browser.
 
 ## Reusable components
 

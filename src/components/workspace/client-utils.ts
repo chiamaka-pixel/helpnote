@@ -12,8 +12,9 @@ export function useClock() {
   return minutes === null ? null : new Date(minutes * 60000);
 }
 
-export function dateKey(date: Date) {
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+export function dateKey(date: Date, timeZone?: string) {
+  const parts = new Intl.DateTimeFormat("en", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  return ["year", "month", "day"].map((type) => parts.find((part) => part.type === type)?.value).join("-");
 }
 
 export function setQuery(changes: Record<string, string | null>) {

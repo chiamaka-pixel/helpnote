@@ -84,7 +84,7 @@ export function useRecorder(onComplete: (blob: Blob, duration: number) => void) 
         current.current = null;
         release(capture);
         const milliseconds = elapsed(capture);
-        const blob = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type });
+        const blob = new Blob(chunks, { type: chunks[0]?.type || recorder.mimeType || mimeType });
         setDuration(milliseconds);
         setPhase("idle");
         if (blob.size > 0) onComplete(blob, milliseconds);

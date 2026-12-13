@@ -304,3 +304,31 @@
   .ws-overview { column-gap: var(--space-12); row-gap: var(--space-10); }
   .ws-recorder, .ws-playback, .ws-list-pane, .ws-project-detail { padding: var(--space-5); }
 }
+
+.ws-auth {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ws-auth h1 {
+  font-size: var(--type-page);
+  font-weight: 650;
+  letter-spacing: var(--tracking-heading);
+}
+
+.ws-auth .ws-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.ws-save-alerts {
+  display: grid;
+  gap: .75rem;
+  padding-bottom: 0;
+}
+
+.ws-task-actions {
+  margin-inline-start: auto;
+}
