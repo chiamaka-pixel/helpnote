@@ -96,7 +96,7 @@ export function VoiceWorkspace() {
                 {inProgress ? <Square size={24} fill="currentColor" aria-hidden="true" /> : <Mic size={31} strokeWidth={1.6} aria-hidden="true" />}
               </button>
             </div>
-            <span className="ws-time" aria-label="Recording duration">{durationLabel(recorder.duration)}</span>
+            <span className="ws-time" role="timer" aria-label="Recording duration">{durationLabel(recorder.duration)}</span>
             <div className="ws-waveform" data-live={live || undefined} aria-hidden="true">
               {Array.from({ length: waveformLength }, (_, index) => {
                 const gain = live ? recorder.waveform[index - (waveformLength - recorder.waveform.length)] ?? 0 : 0;

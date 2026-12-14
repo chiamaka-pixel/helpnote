@@ -20,5 +20,9 @@ async function PrivateWorkspace({ children }: { children: ReactNode }) {
 }
 
 export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
-  return <Suspense fallback={<WorkspaceLoading />}><PrivateWorkspace>{children}</PrivateWorkspace></Suspense>;
+  return (
+    <Suspense fallback={<main><WorkspaceLoading /></main>}>
+      <PrivateWorkspace>{children}</PrivateWorkspace>
+    </Suspense>
+  );
 }
