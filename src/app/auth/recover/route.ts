@@ -1,15 +1,12 @@
 import { cookies } from "next/headers";
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { recoveryCookie } from "@/features/auth/recovery";
 import { isWorkspaceOwner } from "@/lib/supabase/config";
 import { serverSupabase } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
-  const destination = request.nextUrl.clone();
-  destination.pathname = "/reset-password";
-  const code = destination.searchParams.get("code");
-  const flowId = destination.searchParams.get("sb_flow_id") ?? undefined;
-  destination.search = "";
+  const code = request.nextUrl.searchParams.get("code");
+  const flowId = request.nextUrl.searchParams.get("sb_flow_id") ?? undefined;
 
   if (code) {
     const supabase = await serverSupabase(true);
@@ -28,8 +25,13 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.redirect(destination);
-  response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("Referrer-Policy", "no-referrer");
-  return response;
+  // Keep the callback's browser origin so its recovery cookie survives a proxy's host normalization.
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: "/reset-password",
+      "Cache-Control": "private, no-store",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
 }

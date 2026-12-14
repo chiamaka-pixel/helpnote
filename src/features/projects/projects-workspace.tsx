@@ -22,7 +22,15 @@ export function ProjectsWorkspace() {
   const editing = !adding && selected?.id === editingId ? selected : undefined;
   const shown = projects.filter((project) => !status || project.status === status);
   const linkedNotes = selected ? notes.filter((note) => note.projectId === selected.id) : [];
-  const linkedTasks = selected ? tasks.filter((task) => task.projectId === selected.id) : [];
+  const tasksByProject = new Map<string, typeof tasks>();
+  for (const task of tasks) {
+    if (!task.projectId) continue;
+    const group = tasksByProject.get(task.projectId);
+    if (group) group.push(task);
+    else tasksByProject.set(task.projectId, [task]);
+  }
+  const linkedTasks = selected ? tasksByProject.get(selected.id) ?? [] : [];
+  const completedTasks = linkedTasks.filter((task) => task.completed).length;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,19 +62,34 @@ export function ProjectsWorkspace() {
           <div className="ws-inline-actions"><Button type="submit" loading={busy.includes(editing?.id ?? "create-project")}>{editing ? "Save project" : "Create project"}</Button><Button variant="ghost" onClick={() => { setEditingId(""); setQuery({ new: null }); }}>Cancel</Button></div>
         </form>
       )}
-      <div className="ws-split">
+      <div className="ws-split ws-projects-split">
         <section className="ws-list-pane" aria-labelledby="project-list-title">
           <div className="ws-pane-head"><h2 id="project-list-title">Your projects</h2></div>
           <Select aria-label="Filter projects by status" value={status} onChange={(event) => setStatus(event.target.value)}><option value="">All statuses</option>{projectStatuses.map((item) => <option key={item}>{item}</option>)}</Select>
-          {shown.length ? <ul className="ws-rows ws-note-rows">{shown.map((project) => (
-            <li key={project.id}><button type="button" aria-current={selected?.id === project.id ? "true" : undefined} onClick={() => setQuery({ id: project.id })}><Folder size={17} aria-hidden="true" /><span><strong>{project.title}</strong><small>{project.status}</small></span></button></li>
-          ))}</ul> : <WorkspaceEmpty icon={Folder} title={projects.length ? "No projects in this view" : "No projects yet"}>{projects.length ? "Select another status to see more projects." : "Create a project to group your work."}</WorkspaceEmpty>}
+          {shown.length ? <ul className="ws-rows ws-project-index">{shown.map((project) => {
+            const projectTasks = tasksByProject.get(project.id) ?? [];
+            const completed = projectTasks.filter((task) => task.completed).length;
+            return <li key={project.id}>
+              <button type="button" aria-current={selected?.id === project.id ? "true" : undefined} onClick={() => setQuery({ id: project.id })}>
+                <Folder size={17} aria-hidden="true" />
+                <span className="ws-project-index-text">
+                  <strong>{project.title}</strong>
+                  {project.description && <span className="ws-project-description-preview">{project.description}</span>}
+                  <small>{project.status}{projectTasks.length > 0 && ` · ${completed}/${projectTasks.length} tasks complete`}</small>
+                </span>
+              </button>
+            </li>;
+          })}</ul> : <WorkspaceEmpty icon={Folder} title={projects.length ? "No projects in this view" : "No projects yet"}>{projects.length ? "Select another status to see more projects." : "Create a project to group your work."}</WorkspaceEmpty>}
         </section>
         <section className="ws-detail-pane" aria-label="Project details">
           {selected ? (
             <div className="ws-project-detail">
               <div className="ws-pane-head"><h2>{selected.title}</h2><Badge tone={selected.status === "Completed" ? "success" : "neutral"}>{selected.status}</Badge></div>
               {selected.description && <p className="ws-project-description">{selected.description}</p>}
+              {linkedTasks.length > 0 && <div className="ws-project-progress">
+                <label htmlFor="project-progress">{completedTasks} of {linkedTasks.length} tasks complete</label>
+                <progress id="project-progress" value={completedTasks} max={linkedTasks.length} />
+              </div>}
               <div className="ws-inline-actions">
                 <Select aria-label="Change project status" disabled={Boolean(editing) || busy.includes(selected.id)} value={selected.status} onChange={(event) => updateProject(selected.id, { status: event.target.value as Project["status"] })}>{projectStatuses.map((item) => <option key={item}>{item}</option>)}</Select>
                 <Button variant="ghost" disabled={Boolean(editing) || busy.includes(selected.id)} onClick={() => { setQuery({ new: null }); setEditingId(selected.id); }}><Pencil aria-hidden="true" /> Edit project</Button>

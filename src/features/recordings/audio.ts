@@ -1,5 +1,5 @@
 export const voiceBucket = "voice-recordings";
-const audioLimit = 25 * 1024 * 1024;
+export const audioLimit = 25 * 1024 * 1024;
 const storageTypes = new Set(["audio/webm", "audio/mp4", "audio/ogg"]);
 const extensions: Record<string, string> = {
   "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg",

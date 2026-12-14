@@ -1,15 +1,19 @@
 "use client";
 
+import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, FileText, Pin, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Pin, Plus, ScanText, Search, Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
 import { FormLabel, Select, TextInput } from "@/components/ui/fields";
 import { Dialog, DialogClose } from "@/components/ui/overlays";
 import { setQuery } from "@/components/workspace/client-utils";
 import { PageIntro, WorkspaceEmpty } from "@/components/workspace/shared";
 import { useWorkspace, type Note } from "@/components/workspace/session";
-import { NoteEditor } from "./note-editor";
+const NoteEditor = dynamic(() => import("./note-editor").then((module) => module.NoteEditor), {
+  loading: () => <p className="ws-inline-hint" role="status">Opening note editor…</p>,
+});
 
 export function NotesWorkspace() {
   const params = useSearchParams();
@@ -36,7 +40,7 @@ export function NotesWorkspace() {
       <li key={note.id}>
         <button type="button" aria-current={selected?.id === note.id ? "true" : undefined} onClick={() => setQuery({ id: note.id })}>
           {note.pinned ? <Pin size={16} aria-hidden="true" /> : <FileText size={16} aria-hidden="true" />}
-          <span><strong>{note.title || "Untitled note"}</strong><small>{note.text.trim() || note.category || "Blank draft"}</small></span>
+          <span><strong>{note.title || "Untitled note"}</strong><small>{[note.category, note.text.trim()].filter(Boolean).join(" · ") || "Blank draft"}</small></span>
         </button>
       </li>
     ))}</ul>;
@@ -44,7 +48,8 @@ export function NotesWorkspace() {
 
   return (
     <div className="ws-page">
-      <PageIntro title="My Notes" description="Capture ideas, write freely, and turn plans into checklists." />
+      <PageIntro title="My Notes" description="Capture ideas, write freely, and turn plans into checklists."
+        aside={<Link className="hn-button" data-variant="outline" href={selected ? `/scanner?append=${selected.id}` : "/scanner"}><ScanText aria-hidden="true" /> Import text</Link>} />
       <div className="ws-split ws-notes-split" data-selected={Boolean(selected) || undefined}>
         <section className="ws-list-pane" aria-labelledby="notes-list-title">
           <div className="ws-pane-head"><h2 id="notes-list-title">Notes</h2><IconButton variant="outline" aria-label="Create note" loading={busy.includes("create-note")} onClick={newNote}><Plus aria-hidden="true" /></IconButton></div>
@@ -65,7 +70,7 @@ export function NotesWorkspace() {
             <>
               <div className="ws-pane-head ws-note-meta">
                 <Button className="ws-note-back" variant="ghost" onClick={() => setQuery({ id: null })}><ArrowLeft aria-hidden="true" /> Notes</Button>
-                <span className="ws-session-label" role="status">{save === "saving" ? "Saving…" : save === "error" ? "Unsaved changes" : "Saved"}</span>
+                <span className="ws-session-label" data-save={save ?? "saved"} role="status">{save === "saving" ? "Saving…" : save === "error" ? "Unsaved changes" : "Saved"}</span>
                 <div className="ws-inline-actions">
                   <IconButton variant="ghost" aria-label={selected.pinned ? "Unpin note" : "Pin note"} title={selected.pinned ? "Unpin note" : "Pin note"} aria-pressed={selected.pinned} onClick={() => updateNote(selected.id, { pinned: !selected.pinned })}><Pin aria-hidden="true" /></IconButton>
                   <Dialog trigger={<IconButton aria-label="Delete note" title="Delete note" disabled={saves.has(selected.id) || busy.includes(selected.id)}><Trash2 aria-hidden="true" /></IconButton>} title="Delete this note?" description="This permanently removes the note from your workspace."
@@ -85,7 +90,6 @@ export function NotesWorkspace() {
           ) : (
             <>
               <div className="ws-pane-head"><span className="ws-pane-label"><FileText size={17} aria-hidden="true" /> Editor</span></div>
-              <NoteEditor key="empty" />
               <div className="ws-pane-empty">
                 <span className="ws-large-icon"><FileText size={27} aria-hidden="true" /></span>
                 <h2>{selectedId ? "Draft unavailable" : "A blank page awaits"}</h2>

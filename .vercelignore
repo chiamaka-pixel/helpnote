@@ -1,0 +1,9 @@
+/.env*
+/.next/
+/out/
+/build/
+/coverage/
+/public/scanner-assets/
+/tests/
+/supabase/tests/
+*.log

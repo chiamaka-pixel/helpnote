@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { AudioLines, Download, Mic, Pause, Play, Square, Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/feedback";
-import { FieldDescription, FormLabel, Textarea } from "@/components/ui/fields";
 import { Dialog, DialogClose } from "@/components/ui/overlays";
 import { setQuery } from "@/components/workspace/client-utils";
 import { useWorkspace } from "@/components/workspace/session";
 import { PageIntro, WorkspaceEmpty } from "@/components/workspace/shared";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { audioFilename, reportAudioFailure, voiceBucket } from "./audio";
+import { TranscriptPanel } from "./transcript-panel";
 import { useRecorder, waveformLength } from "./use-recorder";
 
 function durationLabel(milliseconds: number) {
@@ -21,7 +21,7 @@ function durationLabel(milliseconds: number) {
 
 export function VoiceWorkspace() {
   const params = useSearchParams();
-  const { recordings, addRecording, uploadRecording, removeRecording, updateRecording, previews, busy: operations, saves } = useWorkspace();
+  const { recordings, addRecording, uploadRecording, removeRecording, previews, busy: operations, saves } = useWorkspace();
   const selected = recordings.find((record) => record.id === params.get("id"));
   const recorder = useRecorder((blob, duration) => {
     const id = addRecording(blob, duration);
@@ -34,7 +34,6 @@ export function VoiceWorkspace() {
   const [downloadError, setDownloadError] = useState<string>();
   const [downloading, setDownloading] = useState(false);
   const activeSource = source?.path === path ? source : undefined;
-  const saveStatus = selected ? saves.statuses[selected.id]?.status : undefined;
   const managing = selected && operations.includes(selected.id);
 
   useEffect(() => {
@@ -74,6 +73,8 @@ export function VoiceWorkspace() {
     }
   }
   const inProgress = recorder.phase === "recording" || recorder.phase === "paused";
+  const live = recorder.phase === "recording";
+  const audioLevel = live ? recorder.waveform.at(-1) ?? 0 : 0;
   const busy = recorder.phase === "requesting" || recorder.phase === "processing";
   const status = {
     idle: "Microphone off",
@@ -90,13 +91,15 @@ export function VoiceWorkspace() {
         <section className="ws-recorder" aria-labelledby="recorder-title">
           <div className="ws-pane-head"><h2 id="recorder-title">Recorder</h2><Badge role="status" tone={recorder.phase === "recording" ? "recording" : "neutral"}>{status}</Badge></div>
           <div className="ws-recorder-center">
-            <button className="ws-mic" type="button" disabled={busy} data-recording={inProgress || undefined} onClick={inProgress ? recorder.stop : recorder.start} aria-label={inProgress ? "Stop recording" : "Start recording"}>
-              {inProgress ? <Square size={25} aria-hidden="true" /> : <Mic size={31} strokeWidth={1.6} aria-hidden="true" />}
-            </button>
+            <div className="ws-mic-stage" data-live={live || undefined} style={{ "--audio-level": audioLevel } as CSSProperties}>
+              <button className="ws-mic" type="button" disabled={busy} data-recording={live || undefined} onClick={inProgress ? recorder.stop : recorder.start} aria-label={inProgress ? "Stop recording" : "Start recording"}>
+                {inProgress ? <Square size={24} fill="currentColor" aria-hidden="true" /> : <Mic size={31} strokeWidth={1.6} aria-hidden="true" />}
+              </button>
+            </div>
             <span className="ws-time" aria-label="Recording duration">{durationLabel(recorder.duration)}</span>
-            <div className="ws-waveform" aria-hidden="true">
+            <div className="ws-waveform" data-live={live || undefined} aria-hidden="true">
               {Array.from({ length: waveformLength }, (_, index) => {
-                const gain = recorder.waveform[index - (waveformLength - recorder.waveform.length)] ?? 0;
+                const gain = live ? recorder.waveform[index - (waveformLength - recorder.waveform.length)] ?? 0 : 0;
                 return <span key={index} style={{ height: `${2 + gain * 46}px` }} />;
               })}
             </div>
@@ -113,7 +116,7 @@ export function VoiceWorkspace() {
           {selected ? (
             <div className="ws-playback-body">
               <div className="ws-pane-head"><h3>{selected.title}</h3>
-                <Dialog trigger={<IconButton aria-label="Delete recording" title="Delete recording" disabled={managing || saves.has(selected.id)}><Trash2 aria-hidden="true" /></IconButton>} title="Delete this recording?" description="This permanently removes the audio and its transcript."
+                <Dialog trigger={<IconButton aria-label="Delete recording" title="Delete recording" disabled={managing || selected.transcriptionStatus === "processing" || saves.has(selected.id)}><Trash2 aria-hidden="true" /></IconButton>} title="Delete this recording?" description="This permanently removes the audio and its transcript."
                   footer={<><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><DialogClose asChild><Button variant="destructive" onClick={async () => {
                     if (await removeRecording(selected) && new URLSearchParams(window.location.search).get("id") === selected.id) setQuery({ id: null });
                   }}>Delete recording</Button></DialogClose></>} />
@@ -137,17 +140,11 @@ export function VoiceWorkspace() {
               {selected.status === "deleting" && <p role="status">{managing ? "Deleting recording…" : "Deletion is incomplete. Use Delete recording to retry."}</p>}
             </div>
           ) : <WorkspaceEmpty icon={AudioLines} title="No audio selected">Record audio or choose a saved recording.</WorkspaceEmpty>}
-          <div className="ws-transcript">
-            <FormLabel htmlFor="transcript">Transcript</FormLabel>
-            <Textarea id="transcript" rows={4} placeholder={selected ? "Write or paste a transcript…" : "Choose a recording to write a transcript…"} disabled={selected?.status !== "ready" || managing} value={selected?.transcript ?? ""} onChange={(event) => selected && updateRecording(selected.id, event.target.value)} />
-            {selected?.status === "ready" && <span className="ws-session-label" role="status">{saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Unsaved changes" : "Saved"}</span>}
-            <Button variant="outline" disabled aria-describedby="transcription-status">Transcribe audio</Button>
-            <FieldDescription id="transcription-status">Automatic transcription requires the OpenAI backend. You can enter a transcript here.</FieldDescription>
-          </div>
+          <TranscriptPanel key={selected?.id} recording={selected} managing={Boolean(managing)} />
         </section>
       </div>
       <section className="ws-recordings" aria-labelledby="recordings-title">
-        <div className="ws-section-heading"><h2 id="recordings-title">Recordings</h2></div>
+        <div className="ws-section-heading"><h2 id="recordings-title">Recording library <span className="ws-section-count">{recordings.length}</span></h2></div>
         {recordings.length ? <ul className="ws-rows ws-note-rows">{recordings.map((recording) => <li key={recording.id}><button type="button" aria-current={selected?.id === recording.id ? "true" : undefined} onClick={() => setQuery({ id: recording.id })}><AudioLines size={17} aria-hidden="true" /><span><strong>{recording.title}</strong><small>{durationLabel(recording.duration)}{recording.status === "uploading" ? recording.uploadError ? " · Unsaved" : " · Upload pending" : recording.status === "deleting" ? " · Deletion pending" : ""}</small></span></button></li>)}</ul>
           : <WorkspaceEmpty icon={Mic} title="No recordings yet">Completed recordings appear here for playback or download.</WorkspaceEmpty>}
       </section>

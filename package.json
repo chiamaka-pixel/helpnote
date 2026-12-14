@@ -2,10 +2,15 @@
   "name": "helpnote",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": "24.x" },
   "scripts": {
+    "scanner:assets": "node scripts/prepare-scanner-assets.mjs",
+    "predev": "npm run scanner:assets",
     "dev": "next dev",
+    "prebuild": "npm run scanner:assets",
     "build": "next build",
     "start": "next start",
+    "test": "node --conditions=react-server --test tests/*.test.mjs",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit"
   },
@@ -15,14 +20,19 @@
     "@radix-ui/react-tooltip": "^1.4.4",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@tiptap/extension-list": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
+    "openai": "^7.74.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
