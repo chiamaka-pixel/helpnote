@@ -2,15 +2,15 @@
 
 **Inventory key** · P07
 
-**Development status** · Unknown · owner confirmation required
+**Development status** · Paused · owner-confirmed in 2.0D.2
 
 ## Source and identity evidence
 
-Confirmed origin `kora-and-thread` and `a201097` on local/remote. Repo Vercel homepage is a reference. Local deployment checklist and source tests exist; neither verifies current live order processing.
+Confirmed local and remote `kora-and-thread` at audited commit `a201097`. Catalogue, product variants and stock, cart, wishlist, reviews and order management are present in source. Local deployment documentation and test files exist. Checkout, refunds, fulfillment and the revision running at the listed Vercel homepage still need verification.
 
 ## Follow-up
 
-Source models show variant stock, cart, wishlist, reviews and order records. Validate real catalogue workflow, refund expectations and when to reserve stock.
+Verify checkout, refunds, fulfillment, end-to-end behavior and the hosted deployment if development resumes. See the [development roadmap](DEVELOPMENT_ROADMAP.md).
 
 - [Repository mapping](../../REPOSITORY_MAPPING.md)
 - [Discovery report](../../PROJECT_DISCOVERY_REPORT.md)

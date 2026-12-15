@@ -18,7 +18,7 @@ Phase 2.0C reviewed the owner-approved portfolio on 2026-12-15. Each project has
 | 4 | P04 | [Tech Creator Studio](projects/p04-tech-creator-studio/PROJECT_BRIEF.md) | Paused · owner-reported |
 | 5 | P05 | [SchoolHub](projects/p05-schoolhub/PROJECT_BRIEF.md) | Reported completed · owner-reported |
 | 6 | P06 | [DispatchPro](projects/p06-dispatchpro/PROJECT_BRIEF.md) | Reported completed · owner-reported |
-| 7 | P07 | [Kora & Thread](projects/p07-kora-and-thread/PROJECT_BRIEF.md) | Unknown · owner confirmation required |
+| 7 | P07 | [Kora & Thread](projects/p07-kora-and-thread/PROJECT_BRIEF.md) | Paused · owner-confirmed in 2.0D.2 |
 | 8 | P08 | [Birthday Wishlist](projects/p08-birthday-wishlist/PROJECT_BRIEF.md) | Reported completed · owner-reported |
 | 9 | P09 | [CareBridge](projects/p09-carebridge/PROJECT_BRIEF.md) | Planned · no source matched |
 | 10 | P10 | [StockSure](projects/p10-stocksure/PROJECT_BRIEF.md) | Planned · no source matched |

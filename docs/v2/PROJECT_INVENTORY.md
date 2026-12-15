@@ -12,7 +12,7 @@ Phase 2.0C supplies the current display titles and presentation order. Existing 
 | P04 | Tech Creator Studio | Paused, owner-reported | Confirmed `tech-creator-studio` |
 | P05 | SchoolHub | Reported completed | Confirmed `-schoolhub` and `schoolhub-frontend` |
 | P06 | DispatchPro | Reported completed | Confirmed `dispatchpro` |
-| P07 | Kora & Thread | Status unknown | Confirmed `kora-and-thread` |
+| P07 | Kora & Thread | Paused, owner-confirmed in 2.0D.2 | Confirmed `kora-and-thread` |
 | P08 | Birthday Wishlist | Reported completed | Confirmed `birthday-wishlist`. Alternate `goodysleek-birthday-wishlist` needs review. |
 | P09 | CareBridge | Planned | Unresolved |
 | P10 | StockSure | Planned | Unresolved |

@@ -4,7 +4,7 @@ Software product · fashion commerce
 
 **Working name** · Kora & Thread
 
-**Development status** · Unknown · owner confirmation required
+**Development status** · Paused · owner-confirmed in 2.0D.2
 
 **Commercial readiness** · Unassessed.
 

@@ -9,7 +9,7 @@
 | Identity | Confirm the role of `goodysleek-birthday-wishlist` and whether the alternate deployment belongs in HelpNote | Primary Birthday Wishlist is confirmed. Alternate source and data ownership remain unresolved. |
 | Identity and privacy | Confirm which Julia & Kenneth checkout and media can be linked, who can access them and whether any source can be published | Event data and relationships can be sensitive. |
 | Scope | Confirm HMOTrack’s boundary, customer and relationship, if any, to ClaimWise Health | Avoids merging similarly themed concepts. |
-| Status | Reconcile Kora & Thread, Gadget E-commerce Platform and Julia & Kenneth implementation with current project intent | Keeps inventory status and engineering evidence distinct. |
+| Status | Kora & Thread is Paused and Julia & Kenneth remains Planned under the owner's 2.0D.2 decisions. Review Gadget E-commerce Platform status if its planning default changes. | Keeps inventory status and engineering evidence distinct. |
 | Status | Identify canonical deployments and approved completion checks for SchoolHub, DispatchPro, Birthday Wishlist and Kora & Thread | Existing repository homepages are leads. |
 | Status | Reconcile local and GitHub Tech Creator Studio versions before copying or pushing code | Current local and remote HEAD differ. |
 | Planning | Review each project’s first use case, compliance needs, milestones, source rights and prospective pricing | No timelines, progress, regulated claims or revenue should be inferred. |

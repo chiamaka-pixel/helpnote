@@ -213,16 +213,16 @@
       "review": []
     },
     "milestones": [
-      "Confirm lifecycle",
-      "map variant/price/order transitions",
-      "exercise sandbox checkout and stock contention",
-      "run mobile and fulfilment acceptance",
-      "record release and rollback evidence"
+      "Verify variant availability, stock reservation and concurrent sandbox checkout",
+      "Verify checkout callbacks, refund behavior and payment reconciliation",
+      "Verify fulfillment transitions, order access and recovery from errors",
+      "Run end-to-end desktop and mobile order and refund tests",
+      "Verify hosted revision, deployment configuration and rollback evidence"
     ],
     "decisions": [
-      "Confirm current lifecycle status and payment readiness."
+      "Development is paused. Verify payment, fulfillment and deployment readiness if work resumes."
     ],
-    "status_evidence": "Unknown · owner confirmation required"
+    "status_evidence": "Paused · owner-confirmed in 2.0D.2"
   },
   {
     "inventory_key": "P08",

@@ -1,14 +1,18 @@
 # Kora & Thread · Development roadmap
 
-**Development status** · Unknown · owner confirmation required
+**Development status** · Paused · owner-confirmed in 2.0D.2
 
-## Proposed delivery sequence
+## Confirmed source at the pause
 
-1. Confirm lifecycle.
-2. Map variant/price/order transitions.
-3. Exercise sandbox checkout and stock contention.
-4. Run mobile and fulfilment acceptance.
-5. Record release and rollback evidence.
+The confirmed repository contains catalogue, product variants, cart, wishlist, reviews and order management. These observations describe source code at the audited revision.
+
+## Remaining work if development resumes
+
+1. Map variant, price and order transitions. Verify stock reservation and concurrent checkout in the payment sandbox.
+2. Verify checkout callbacks, repeated provider notifications, refund behavior and payment reconciliation.
+3. Verify fulfillment transitions, order-access boundaries and failure handling.
+4. Run end-to-end desktop and mobile testing from product selection through order completion and refund.
+5. Verify which revision is deployed, review deployment configuration and smoke-test the hosted workflow with owner-approved access. Record release and rollback evidence.
 
 ## Verification gate
 
