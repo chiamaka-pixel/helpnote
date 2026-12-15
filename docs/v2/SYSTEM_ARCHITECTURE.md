@@ -9,9 +9,17 @@ Next.js renders protected routes with a request-scoped Supabase session. Modules
 | Protected layout and Proxy | Verify live owner at the layout and claims at navigation. Route guards, server actions and handlers independently verify owner. |
 | Projects and shared tasks | Canonical project IDs, milestones, task workflow, resources and status. Personal planner and freelance consume the same task IDs. |
 | Knowledge and capture | Canonical notes, recordings and transcripts. Inbox links to typed sources/destinations. OCR processing stays in the browser. |
-| People and skills | Clients belong to freelance. Career profile and skills provide curated reusable data. Academic records and employment are separate entry types. |
+| People and skills | Career, Education, Events and Freelance reuse canonical organization and contact IDs. Client-specific settings live with the freelance relationship. The professional profile selects owner-approved skills and experience. Academic records and employment remain distinct. |
 | Documents and finance | Issue immutable billing snapshots and export scoped records. Store currencies explicitly. Reconcile payments using transactions. |
 | Integrations | Groq remains server-only and explicit. Manual repository metadata requires no GitHub credentials. Later scheduled delivery and GitHub sync remain optional. |
+
+## Career domain boundaries
+
+- Shared organizations and professional contacts serve Career, Events, Education, Projects and Freelance. Client-specific settings belong to the client role or engagement. The owner profile remains separate from the contacts directory.
+- Capture stores a durable draft. An explicit retry-safe action links or promotes it into an opportunity. Jobs, events and programmes share source data and identifiers, with subtype-specific fields. Applications, outreach and participation have independent histories.
+- Calendar reads dated records and zoned instants, plus manual calendar entries. Stable source slots address future reminders. Preparation and follow-up link canonical Tasks and Notes.
+- Documents own editable drafts and immutable versions. A submission attaches approved revisions and file versions atomically. Upload, replacement, expiring download and retention are enforced in a private file service.
+- Finance owns actual expenses linked from Career and Events. Estimates remain independent. Use bounded owner queries for search and exports. [Database design](DATABASE_DESIGN.md)
 
 ## Data flow
 
@@ -21,6 +29,6 @@ Search uses owner-authorized indexed queries and server-sized results. Use weigh
 
 ## Cross-module release dependencies
 
-Projects and task compatibility precede planner, client engagements, portfolio and project-related exports. Skills precede CV selection. Financial money rules precede invoice issuance. In-app reminders precede optional push. The Knowledge Base and typed associations tie these together without needing a universal records table.
+Projects and task compatibility precede planner, engagements and project exports. Shared capture, calendar, people and reminders precede Jobs and Events. CV drafts accept explicit entries early and select shared skills when available. Financial rules precede invoice issuance. In-app reminders precede optional push.
 
 Defer heavy scanner workers, PDF generation and editor chunks until their features are used. Benchmark the shell and server requests with synthetic growth data. Measure payload, query count, index usage and mobile memory. Keep local OCR cancellation and lazy loading.

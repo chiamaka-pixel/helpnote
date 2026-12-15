@@ -1,5 +1,7 @@
 # Freelance and billing
 
+Use shared professional organizations and contacts for prospects and clients. An owner can link a Career freelance opportunity or outreach to an existing engagement or create an engagement explicitly from the shared record. Keep billing-specific roles, agreements and money fields within Freelance, with typed references back to identity and Projects. Link selected, shareable freelance experience to professional documents by owner action. Preserve prospect conversations and follow-up Tasks by ID. [Professional networking](PROFESSIONAL_NETWORKING_SPECIFICATION.md)
+
 Clients hold person/company, contact, status, communication notes and engagements. An engagement references an existing project, with brief, scope, requirements, deliverables, dates, change requests, feedback, maintenance, value, deposit and payment terms. Track deliverables with existing tasks and project milestones when suitable. Maintain private agreement references and optional future private files. Treat drafted terms as owner material requiring appropriate legal review.
 
 Time tracking supports manual entries and start/stop with persisted UTC timestamps, optional task, billable flag and rate effective for that entry. Derive elapsed time from timestamps, handle pause/close explicitly, prevent duplicate running timers and lock billed intervals against silent edits.

@@ -1,5 +1,7 @@
 # Financial management
 
+Career and Events can store estimated ticket, registration, transport, accommodation, data, training, certification, print/CV, interview, placement and membership expenses. Estimates record category, amount, currency and context without posting a transaction. When Finance ships, record actual expense, payment date and document once in the chosen ledger and link it to the event, application or programme. Use NGN as editable default and exact per-currency totals. A record with multiple context links counts once in consolidated totals. Permit actual expenses without a prior estimate and preserve owner-approved corrections. No payment processing is part of the Career amendment. [Events specification](TECH_EVENTS_AND_OPPORTUNITIES_SPECIFICATION.md)
+
 Financial records belong to Personal, Freelance or Software Product scope. Keep accounts and categories scoped, support imports only after source/deduplication review, and distinguish forecast obligations from posted transactions. The initial design is record management for one owner.
 
 | Scope | Records and reports |

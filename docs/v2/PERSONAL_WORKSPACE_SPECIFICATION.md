@@ -9,3 +9,5 @@ The Today view shows priorities, overdue items, deadlines, reminders and the cur
 - Weekly review summarizes actual completed/unfinished work, next obligations, goals, learning, projects and freelance commitments for the selected period. Freeze an editable review note only by explicit action.
 
 Verify capture retry, task ID reuse, shift crossover, recurrence exceptions and visibility preferences between sessions. See [reminders](REMINDERS_AND_NOTIFICATIONS.md).
+
+Career and Events expose date windows and preparation/follow-up tasks in the same Today and Calendar views. A source date change updates its slot and reschedules future reminders while preserving history. Link a Capture Inbox draft to a new or existing opportunity, or reuse an existing note or recording as context. Career goals can reference shared milestones and learning without creating duplicate personal goal records. [Career workspace](CAREER_AND_CV_SPECIFICATION.md)

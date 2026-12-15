@@ -1,6 +1,6 @@
 # Open questions and decisions
 
-## Before the first implementation slice
+## Historical Projects planning decisions
 
 | Decision | Proposed default | Owner input |
 | --- | --- | --- |
@@ -8,6 +8,19 @@
 | Status/progress | Preserve legacy status while adding lifecycle; archive separately; use equal included milestones and unknown when none are measured. | Confirm lifecycle names, milestones and archive rules. |
 | Inventory mapping | Dry-run only. Keep original names, preserve existing rows, maintain candidate links as unverified. | Confirm canonical SchoolHub and Birthday Wishlist repos, possible Gadget/Portfolio matches and Kora & Thread status. Supply alternate repo or code sources for unmatched projects. |
 | Commercial hosting | Evaluate before operational freelance or product business use. Keep current release stable while deciding. | Confirm usage and hosting eligibility; approve any cost ceiling separately. |
+
+## Career amendment decisions
+
+| Decision | Proposed default | Owner approval or evidence |
+| --- | --- | --- |
+| Sequence | Projects release review precedes 2.1A. Hosted import remains separately approved. | Approve first implementation slice and isolated verification. |
+| Directory, workflow and duplicates | Minimal details, probable match review, editable labels with stable semantics and dated corrections. | Confirm merge/redirect policy, starter categories and archive visibility. |
+| Calendar | Africa/Lagos default, original scheduled zone and in-app baseline. | Confirm date cutoffs, daylight saving behavior, recurrence and optional delivery needs. |
+| Search and Storage | Metadata-first search, private revisioned files and scoped exports. | Approve sensitive search fields, formats/limits, signed expiry, retention and purge, and optional snapshot artifacts. |
+| CV export | Printable A4 PDF first with explicit profile mapping and selected fields. | Confirm starting templates, DOCX expectations and exact retained submission artifacts. |
+| Discovery and Finance | Manual sources, NGN default and per-currency totals. | Confirm discovery scope, ledger handoff and hosting eligibility before business use. |
+
+The [portfolio owner decisions](portfolio/OWNER_DECISIONS.md) govern remaining inventory mapping and repository questions.
 
 ## Before dependent phases
 

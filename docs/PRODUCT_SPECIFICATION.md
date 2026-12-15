@@ -15,6 +15,10 @@ HelpNote gives one owner a private place to capture ideas, plan work, turn recor
 | Global search | Search saved notes, tasks, projects and transcripts. Identify the result type and link to the original item. Provide empty and no-result states. |
 | Settings | Provide account, session and workspace preferences, including a usable time-zone setting for due dates and activity. |
 
+## HelpNote v2 product direction
+
+The private Career and Professional Growth plan covers job search and outreach, shared contacts and organizations, CV Studio, career documents, events, hackathons and SIWES. Calendar, tasks, notes, projects and future Finance records span contexts within the same workspace. Career functionality is proposed. [Master specification](v2/MASTER_PRODUCT_SPECIFICATION.md) · [Career workspace](v2/CAREER_AND_CV_SPECIFICATION.md)
+
 ## Product-wide acceptance criteria
 
 - The owner can use core workflows on desktop and mobile with keyboard and touch input where supported.

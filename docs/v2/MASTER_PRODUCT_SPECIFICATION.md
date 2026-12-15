@@ -11,6 +11,14 @@ HelpNote is the private workspace of a Computer Science student, developer, free
 - Career reuses projects, education and skills in editable CVs, cover letters, application tracking and private portfolio drafts. Freelance reuses projects for engagements, deliverables, quotes, contracts, time and invoices. Finance records personal, freelance and product activity separately with real summaries.
 - Preserve v1 routes, owner authorization, RLS, recovery, private audio and the Luminous Monochrome design. Provide selective exports and a recovery path. Product data stays private even if a portfolio item is marked suitable for sharing.
 
+## Career and Professional Growth amendment
+
+Career covers customizable opportunities and applications, internships and SIWES, organizations and contacts, outreach and referrals, interviews and assessments, CV Studio, letters and private documents, tech events and hackathons, fellowships, scholarships, mentorship, achievements, certifications and goals. Nigeria is an editable discovery preference with international and virtual opportunities supported.
+
+Quick capture accepts incomplete drafts, pasted source text and linked Notes, OCR results and recordings. The owner controls category labels, duplicate review, archive/restore, professional details and selected exports. Applications, outreach and event participation maintain distinct statuses and dated history. Share organizations, contacts, tasks, notes, projects, skills and education records across modules. Actual expenses reference Finance, with separate estimates and explicit currencies.
+
+CV Studio supports editing actual content, selecting profile evidence, local extraction, rule-based tailoring, layout previews and text-selectable PDF. Submissions preserve the exact CV, letter and file versions. Career and Events dashboards summarize actual obligations and activity. Approval of this amendment retains every existing module and precedes separate implementation and release decisions. [Career specification](CAREER_AND_CV_SPECIFICATION.md)
+
 ## Scope and evidence
 
 Confirmed v1 behavior and current limitations are in the [audit](SYSTEM_AUDIT.md). Detailed module requirements and proposed designs are indexed [here](README.md). Business readiness, project links, milestones, market claims, proficiency, customers and revenue require owner-provided or verifiable evidence. Status without evidence is captured as unknown or owner-reported.

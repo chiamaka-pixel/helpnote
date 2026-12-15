@@ -8,6 +8,12 @@ Store local wall time and IANA zone for recurring schedules, timestamps in UTC f
 
 The in-app agenda needs no external delivery. It refreshes on navigation, visibility change and a bounded interval while active. In-app reminders work when the app is open or revisited. Browser notification permission is optional and requested only by owner action.
 
+## Shared Career and Events calendar
+
+Project owner-qualified source dates and timed instants into the agenda with deterministic source-and-slot keys. Manual entries have their own IDs. Use each domain source date for display and scheduling. A source may have multiple reminders with distinct lead times. When edited, cancel or recompute future derived occurrences transactionally and keep acknowledgments/history. Keep archive, cancellation, snooze, overdue and completed states explicit.
+
+Supported Career slots include job, internship and SIWES deadlines, expected responses, outreach/follow-ups, interviews and assessments, offer decisions and CV reviews. Events add start dates, registration, hackathon submission and meetings, preparation, scholarship/fellowship deadlines and certificate expiry. Convert date-only deadlines using the owner’s configured display timezone. Preserve source IANA zone for timed events and render both zones when useful. Keep unknown dates out of scheduled views. Test in-app operation after reload, recurrence, source edits, two active tabs and timezone changes. [Career specification](CAREER_AND_CV_SPECIFICATION.md)
+
 ## Optional closed-app delivery
 
 Evaluate Web Push through an HTTPS service worker plus a server or hosted scheduler. The worker receives push, displays a generic “HelpNote reminder”, and opens a protected workspace route. Browser support, OS rules, connectivity and permission mean delivery is best effort. Push endpoints are credentials in practice. Store them privately, redact logs, register/revoke by session, handle expired subscriptions, and rate-limit sending.

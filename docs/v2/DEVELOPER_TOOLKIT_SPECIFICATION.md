@@ -1,5 +1,7 @@
 # Developer Toolkit
 
+Career and Education use the same skill and technology identities as Projects, assessments, hackathons and learning activities. Evidence links may point at verified project resources, outcomes or certifications. The 2.0C technology inventory is an evidence reference and requires owner review before creating any skill claim. CV Studio and private portfolio exports copy selected, owner-approved claims into a revision. An editing or archive action on current evidence preserves previously submitted versions. [Portfolio technology inventory](portfolio/TECHNOLOGY_INVENTORY.md) · [CV Studio](CV_STUDIO_SPECIFICATION.md)
+
 Track technologies, skills, snippets, commands and technical notes. The initial list for owner confirmation is HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Python, Django, Django REST Framework, PostgreSQL, Supabase, Git, GitHub, VS Code, Codex, Vercel and Render. Suggested inclusion does not imply proficiency or usage in any project.
 
 A skill supports name, category, self-assessed level, dated evidence, learning goals, related projects, resources and review notes. Use many-to-many links from projects, learning activities and selected CV sections. A CV snapshot stores the owner’s approved presentation instead of deriving claims from current skill counts. A technology has a category, optional official reference and version/context attached to the project where applicable.

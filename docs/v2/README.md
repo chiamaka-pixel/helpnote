@@ -11,4 +11,8 @@ Planning baseline is [v1.0.0](https://github.com/chiamaka-pixel/helpnote/tree/v1
 | Modules | [Personal](PERSONAL_WORKSPACE_SPECIFICATION.md), [Developer Toolkit](DEVELOPER_TOOLKIT_SPECIFICATION.md), [Education](EDUCATION_WORKSPACE_SPECIFICATION.md), [Career and CV](CAREER_AND_CV_SPECIFICATION.md), [Freelance and billing](FREELANCE_AND_BILLING_SPECIFICATION.md), [Finance](FINANCIAL_MANAGEMENT_SPECIFICATION.md), [Knowledge Base](KNOWLEDGE_BASE_SPECIFICATION.md), [Reminders](REMINDERS_AND_NOTIFICATIONS.md) |
 | Delivery | [Migrations and testing](MIGRATION_AND_TESTING_PLAN.md), [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) |
 
-The audit separates source evidence, prior hosted checks and owner-reported results. The roadmap is the implementation approval surface. Start with the project compatibility slice and its acceptance criteria.
+Projects 2.0A through 2.0C have local implementation or audit evidence. Career and Professional Growth is a planning amendment. Follow the Projects release gates and the proposed 2.1A implementation approval in the roadmap.
+
+## Career amendment
+
+[Job search and outreach](JOB_SEARCH_AND_OUTREACH_SPECIFICATION.md) · [CV Studio](CV_STUDIO_SPECIFICATION.md) · [Tech events and opportunities](TECH_EVENTS_AND_OPPORTUNITIES_SPECIFICATION.md) · [Professional networking](PROFESSIONAL_NETWORKING_SPECIFICATION.md) · [Career documents and achievements](CAREER_DOCUMENTS_AND_ACHIEVEMENTS_SPECIFICATION.md)
