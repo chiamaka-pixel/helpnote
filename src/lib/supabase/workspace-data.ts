@@ -1,5 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import type { Category, Note, Preferences, Project, Recording, Task, WorkspaceData } from "@/components/workspace/model";
+import type { Category, Note, Preferences, Recording, Task, WorkspaceData } from "@/components/workspace/model";
 import type { Database, Row } from "./database";
 
 export function noteFromRow(row: Row<"notes">, categories: Category[]): Note {
@@ -13,10 +13,6 @@ export function noteFromRow(row: Row<"notes">, categories: Category[]): Note {
 export function taskFromRow(row: Row<"tasks">): Task {
   return { id: row.id, title: row.title, description: row.description ?? "", date: row.due_date ?? "", priority: row.priority,
     projectId: row.project_id ?? "", completed: row.status === "completed" };
-}
-
-export function projectFromRow(row: Row<"projects">): Project {
-  return { id: row.id, title: row.title, description: row.description, status: row.status };
 }
 
 export function recordingFromRow(row: Row<"recordings">, transcript = ""): Recording {
@@ -42,7 +38,7 @@ export function result<T>({ data, error }: QueryResult<T>): NonNullable<T> {
   return data;
 }
 
-async function allRows<T>(query: (from: number, to: number) => PromiseLike<QueryResult<T[]>>) {
+export async function allRows<T>(query: (from: number, to: number) => PromiseLike<QueryResult<T[]>>) {
   const rows: T[] = [];
   const size = 100;
   for (let from = 0; ; from += size) {
@@ -54,11 +50,10 @@ async function allRows<T>(query: (from: number, to: number) => PromiseLike<Query
 
 export async function loadWorkspace(client: SupabaseClient<Database>, user: User): Promise<WorkspaceData> {
   const owner = user.id;
-  const [categories, notes, tasks, projects, recordings, transcripts, settings] = await Promise.all([
+  const [categories, notes, tasks, recordings, transcripts, settings] = await Promise.all([
     allRows((from, to) => client.from("categories").select("id,name").eq("user_id", owner).order("name").order("id").range(from, to)),
     allRows((from, to) => client.from("notes").select("*").eq("user_id", owner).order("created_at", { ascending: false }).order("id").range(from, to)),
     allRows((from, to) => client.from("tasks").select("*").eq("user_id", owner).order("created_at", { ascending: false }).order("id").range(from, to)),
-    allRows((from, to) => client.from("projects").select("*").eq("user_id", owner).order("created_at", { ascending: false }).order("id").range(from, to)),
     allRows((from, to) => client.from("recordings").select("*").eq("user_id", owner).order("created_at", { ascending: false }).order("id").range(from, to)),
     allRows((from, to) => client.from("transcripts").select("recording_id,content").eq("user_id", owner).order("id").range(from, to)),
     client.from("user_settings").select("*").eq("user_id", owner).maybeSingle(),
@@ -68,7 +63,7 @@ export async function loadWorkspace(client: SupabaseClient<Database>, user: User
   const transcriptByRecording = new Map(transcripts.map(({ recording_id, content }) => [recording_id, content]));
   return {
     categories, notes: notes.map((row) => noteFromRow(row, categories)), tasks: tasks.map(taskFromRow),
-    projects: projects.map(projectFromRow), recordings: recordings.map((row) => recordingFromRow(row, transcriptByRecording.get(row.id))),
+    recordings: recordings.map((row) => recordingFromRow(row, transcriptByRecording.get(row.id))),
     preferences: preferencesFromRow(settings.data), email: user.email ?? "", userId: owner,
   };
 }

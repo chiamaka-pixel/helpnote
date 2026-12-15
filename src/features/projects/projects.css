@@ -1,0 +1,13 @@
+.ws-project-index a { align-items: flex-start; padding-block: .8rem; border-radius: var(--radius-control); }
+.ws-project-index a > svg { margin-block-start: .2rem; }
+.hn-project-pagination { margin-block-start: var(--space-4); }
+.hn-project-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+.hn-project-facts dt { color: var(--text-muted); font-size: var(--type-caption); }
+.hn-project-facts dd { overflow-wrap: anywhere; margin: .2rem 0 0; }
+.hn-project-task { display: flex; gap: .35rem; align-items: center; }
+.hn-project-task > a { flex: 1; min-inline-size: 0; }

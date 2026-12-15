@@ -75,8 +75,7 @@ function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", shortcut);
   }, [pathname, router]);
 
-  const creation = pathname === "/tasks" ? { label: "New task", href: "/tasks?new=1" }
-    : pathname === "/projects" ? { label: "New project", href: "/projects?new=1" } : null;
+  const creation = pathname === "/tasks" ? { label: "New task", href: "/tasks?new=1" } : null;
 
   return (
     <div className="workspace" data-collapsed={collapsed || undefined}>

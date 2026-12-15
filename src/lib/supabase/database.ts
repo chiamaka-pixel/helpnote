@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
-import type { Project, Recording, Task } from "@/components/workspace/model";
+import type { Recording, Task } from "@/components/workspace/model";
+import type { LegacyStatus, ProjectFields, ProjectOption } from "@/features/projects/project-model";
 import type { ThemePreference } from "@/lib/appearance";
 
 type Base = { id: string; user_id: string; created_at: string; updated_at: string };
@@ -23,7 +24,9 @@ export type Database = {
         project_id: string | null; title: string; description: string; due_date: string | null;
         priority: Task["priority"]; status: "open" | "completed";
       }, "title">;
-      projects: Table<{ title: string; description: string; status: Project["status"] }, "title">;
+      projects: Table<ProjectFields & {
+        status: LegacyStatus; archived_at: string | null; search_document: string;
+      }, "title", "search_document">;
       recordings: Table<{
         title: string; storage_path: string; mime_type: string; bytes: number; duration_ms: number; status: Recording["status"];
         transcription_status: Recording["transcriptionStatus"]; transcription_lease_until: string | null;
@@ -34,6 +37,10 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      search_workspace_projects: {
+        Args: { p_query: string };
+        Returns: (ProjectOption & Pick<ProjectFields, "working_name" | "industry">)[];
+      };
       claim_recording_transcription: { Args: { p_recording_id: string }; Returns: string | null };
       finish_recording_transcription: {
         Args: { p_recording_id: string; p_lease_until: string; p_content: string | null; p_languages: string[] };

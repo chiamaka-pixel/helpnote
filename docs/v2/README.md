@@ -7,7 +7,7 @@ Planning baseline is [v1.0.0](https://github.com/chiamaka-pixel/helpnote/tree/v1
 | Product and evidence | [Master specification](MASTER_PRODUCT_SPECIFICATION.md), [System audit](SYSTEM_AUDIT.md), [Open questions and decisions](OPEN_QUESTIONS_AND_DECISIONS.md) |
 | Architecture | [System architecture](SYSTEM_ARCHITECTURE.md), [Database design](DATABASE_DESIGN.md), [Security and privacy](SECURITY_AND_PRIVACY.md), [Cost and hosting](FREE_TIER_AND_COST_ANALYSIS.md) |
 | Experience | [Information architecture](INFORMATION_ARCHITECTURE.md), [Design and UX](DESIGN_AND_UX_GUIDELINES.md) |
-| Projects | [Project workspace](PROJECT_WORKSPACE_DESIGN.md), [Project inventory](PROJECT_INVENTORY.md), [GitHub repository plan](GITHUB_REPOSITORY_PLAN.md) |
+| Projects | [2.0A implementation and rehearsal](PROJECTS_FOUNDATION.md), [Project workspace](PROJECT_WORKSPACE_DESIGN.md), [Project inventory](PROJECT_INVENTORY.md), [GitHub repository plan](GITHUB_REPOSITORY_PLAN.md) |
 | Modules | [Personal](PERSONAL_WORKSPACE_SPECIFICATION.md), [Developer Toolkit](DEVELOPER_TOOLKIT_SPECIFICATION.md), [Education](EDUCATION_WORKSPACE_SPECIFICATION.md), [Career and CV](CAREER_AND_CV_SPECIFICATION.md), [Freelance and billing](FREELANCE_AND_BILLING_SPECIFICATION.md), [Finance](FINANCIAL_MANAGEMENT_SPECIFICATION.md), [Knowledge Base](KNOWLEDGE_BASE_SPECIFICATION.md), [Reminders](REMINDERS_AND_NOTIFICATIONS.md) |
 | Delivery | [Migrations and testing](MIGRATION_AND_TESTING_PLAN.md), [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) |
 

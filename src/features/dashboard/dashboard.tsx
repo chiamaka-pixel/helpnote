@@ -10,9 +10,9 @@ import { LuminousField } from "@/components/workspace/luminous-field";
 import { useWorkspace } from "@/components/workspace/session";
 import { SectionHeading, WorkspaceEmpty } from "@/components/workspace/shared";
 
-export function Dashboard() {
+export function Dashboard({ projects }: { projects: { items: { id: string; title: string }[]; count: number } | null }) {
   const router = useRouter();
-  const { email, savedNotes, tasks, projects, recordings, createNote, toggleTask, busy, preferences } = useWorkspace();
+  const { email, savedNotes, tasks, recordings, createNote, toggleTask, busy, preferences } = useWorkspace();
   const now = useClock();
   const timeZone = preferences.timeZone || undefined;
   const hour = now ? Number(new Intl.DateTimeFormat("en", { hour: "numeric", hourCycle: "h23", timeZone }).format(now)) : undefined;
@@ -21,7 +21,6 @@ export function Dashboard() {
   const greeting = hour === undefined ? "Welcome" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const todayKey = now ? dateKey(now, timeZone) : "";
   const today = tasks.filter((task) => todayKey && task.date === todayKey && !task.completed);
-  const activeProjects = projects.filter((project) => project.status === "Active");
   const readyRecordings = recordings.filter(({ status }) => status === "ready");
   const recentNotes = [...savedNotes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
 
@@ -66,8 +65,9 @@ export function Dashboard() {
             : <WorkspaceEmpty icon={CheckSquare} title="Nothing due today">Tasks due today will appear here.</WorkspaceEmpty>}
         </section>
         <section>
-          <SectionHeading title="Active projects" href="/projects" linkLabel="All projects" count={activeProjects.length} />
-          {activeProjects.length ? <ul className="ws-rows">{activeProjects.slice(0, 3).map((project) => <li key={project.id}><Link href={`/projects?id=${project.id}`}><Folder size={17} aria-hidden="true" /><span>{project.title}</span></Link></li>)}</ul>
+          <SectionHeading title="Active projects" href="/projects" linkLabel="All projects" count={projects?.count} />
+          {projects === null ? <p className="ws-inline-hint">Could not load the project summary.</p>
+            : projects.items.length ? <ul className="ws-rows">{projects.items.map((project) => <li key={project.id}><Link href={`/projects/${project.id}`}><Folder size={17} aria-hidden="true" /><span>{project.title}</span></Link></li>)}</ul>
             : <WorkspaceEmpty icon={Folder} title="No active projects">Bring related notes and tasks together.</WorkspaceEmpty>}
         </section>
         </div>

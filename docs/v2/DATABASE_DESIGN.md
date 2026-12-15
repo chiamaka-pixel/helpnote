@@ -1,5 +1,7 @@
 # Database design
 
+[Projects 2.0A](PROJECTS_FOUNDATION.md) records the implemented project fields and compatibility rules. The remaining entries below are the planning baseline and subsequent proposals.
+
 ## Existing schema from migrations
 
 | Table | Relationships and invariants |

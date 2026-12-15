@@ -8,12 +8,13 @@ import { Alert } from "@/components/ui/feedback";
 import { Dialog, DialogClose } from "@/components/ui/overlays";
 import { LuminousField } from "@/components/workspace/luminous-field";
 import { PageIntro } from "@/components/workspace/shared";
+import type { ProjectOption } from "@/features/projects/project-model";
 import { acceptedDocuments, scannerLimits } from "./document";
 import { DocumentPreview } from "./document-preview";
 import { SaveScan } from "./save-scan";
 import { closeDocument, extractDocument, noAdjustments, openDocument, PdfPasswordRequired, type ScanDocument, type ScanProgress } from "./scanner-engine";
 
-export function ScannerWorkspace() {
+export function ScannerWorkspace({ projects }: { projects: ProjectOption[] }) {
   const chooser = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const opened = useRef<ScanDocument | null>(null);
@@ -285,7 +286,7 @@ export function ScannerWorkspace() {
             </div>
             {feedback && <p role="status">{feedback}</p>}
           </div>
-          <SaveScan text={text} sourceName={result?.name || source?.file.name || ""} locked={Boolean(progress)} />
+          <SaveScan text={text} sourceName={result?.name || source?.file.name || ""} locked={Boolean(progress)} projects={projects} />
         </section>
       </div>
     </div>

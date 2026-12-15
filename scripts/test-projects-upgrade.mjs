@@ -1,0 +1,64 @@
+import { spawnSync } from "node:child_process";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+
+const tests = "supabase/tests";
+const fixture = tests + "/projects-fixture";
+const migrations = readdirSync("supabase/migrations").filter((file) => file.endsWith(".sql")).sort();
+const v1 = migrations.filter((file) => file < "20261213000500");
+const v2 = migrations.filter((file) => file.startsWith("20261213000500_"));
+if (v1.length !== 4 || v2.length !== 1 && !process.argv.includes("--baseline-only")) {
+  throw new Error("Expected four v1 migrations and one Projects foundation migration.");
+}
+const port = "55442";
+const host = "127.0.0.1";
+const db = "helpnote_projects_fixture";
+const env = { ...process.env };
+for (const key of Object.keys(env)) {
+  if (key.toUpperCase().startsWith("PG")) delete env[key];
+}
+const connection = ["-h", host, "-p", port, "-U", "postgres"];
+const scratch = resolve("out");
+mkdirSync(scratch, { recursive: true });
+const cluster = mkdtempSync(resolve(scratch, "projects-pg-"));
+function run(command, args, quiet = false) {
+  // A detached Windows PostgreSQL server can keep inherited pipes open.
+  const isControl = command === "pg_ctl";
+  const log = isControl ? openSync(resolve(cluster, "control.log"), "a") : null;
+  const result = spawnSync(command, args, { env, windowsHide: true, encoding: "utf8", timeout: 45000,
+    stdio: log !== null ? ["ignore", log, log] : quiet ? "pipe" : "inherit" });
+  if (log !== null) closeSync(log);
+  if (result.error || result.status !== 0) {
+    if (quiet && result.stderr) process.stderr.write(result.stderr);
+    throw result.error ?? new Error(command + " failed with exit code " + result.status);
+  }
+}
+function sql(file) {
+  run("psql", [...connection, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", db, "-f", file], true);
+}
+let started = false;
+try {
+  run("initdb", ["-D", cluster, "-U", "postgres", "--auth=trust", "--encoding=UTF8", "--no-locale"], true);
+  run("pg_ctl", ["-D", cluster, "-l", resolve(cluster, "fixture.log"), "-o", "-h " + host + " -p " + port, "-w", "start"], true);
+  started = true;
+  run("createdb", [...connection, db], true);
+  sql(fixture + "/platform.sql");
+  v1.forEach((file) => sql("supabase/migrations/" + file));
+  sql(fixture + "/seed.sql");
+  for (const test of ["workspace_security.sql", "transcription_security.sql"]) sql(tests + "/" + test);
+  console.log("Populated v1 fixture and both legacy SQL security suites passed.");
+  if (!process.argv.includes("--baseline-only")) {
+    sql("supabase/migrations/" + v2[0]);
+    sql(tests + "/projects_foundation.sql");
+    for (const test of ["workspace_security.sql", "transcription_security.sql"]) sql(tests + "/" + test);
+    console.log("v1 to 2.0A preservation, project constraints and RLS, and both legacy SQL suites passed.");
+  }
+  if (process.argv.includes("--hold")) {
+    console.log("Synthetic PostgreSQL fixture ready on loopback port " + port + ".");
+    const keepAlive = setInterval(() => {}, 60_000);
+    await new Promise((done) => process.once("SIGINT", done));
+    clearInterval(keepAlive);
+  }
+} finally {
+  if (started) run("pg_ctl", ["-D", cluster, "-m", "fast", "-w", "stop"], true);
+}

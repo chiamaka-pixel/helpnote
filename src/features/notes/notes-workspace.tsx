@@ -11,14 +11,15 @@ import { Dialog, DialogClose } from "@/components/ui/overlays";
 import { setQuery } from "@/components/workspace/client-utils";
 import { PageIntro, WorkspaceEmpty } from "@/components/workspace/shared";
 import { useWorkspace, type Note } from "@/components/workspace/session";
+import { projectOptionLabel, type ProjectOption } from "@/features/projects/project-model";
 const NoteEditor = dynamic(() => import("./note-editor").then((module) => module.NoteEditor), {
   loading: () => <p className="ws-inline-hint" role="status">Opening note editor…</p>,
 });
 
-export function NotesWorkspace() {
+export function NotesWorkspace({ projects }: { projects: ProjectOption[] }) {
   const params = useSearchParams();
   const selectedId = params.get("id");
-  const { notes, projects, categoryNames: categories, createNote, updateNote, removeNote, busy, saves } = useWorkspace();
+  const { notes, categoryNames: categories, createNote, updateNote, removeNote, busy, saves } = useWorkspace();
   const selected = notes.find((note) => note.id === selectedId);
   const [query, setQueryText] = useState("");
   const [category, setCategory] = useState("");
@@ -82,7 +83,7 @@ export function NotesWorkspace() {
                 <TextInput id="note-title" className="ws-title-input" placeholder="Untitled note" maxLength={180} value={selected.title} onChange={(event) => updateNote(selected.id, { title: event.target.value })} />
                 <div className="ws-note-attributes">
                   <Select aria-label="Category for this note" value={selected.category} onChange={(event) => updateNote(selected.id, { category: event.target.value })}><option value="">No category</option>{categories.map((name) => <option key={name}>{name}</option>)}</Select>
-                  <Select aria-label="Project for this note" value={selected.projectId} onChange={(event) => updateNote(selected.id, { projectId: event.target.value })}><option value="">No project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}</Select>
+                  <Select aria-label="Project for this note" value={selected.projectId} onChange={(event) => updateNote(selected.id, { projectId: event.target.value })}><option value="">No project</option>{projects.map((project) => <option key={project.id} value={project.id}>{projectOptionLabel(project)}</option>)}</Select>
                 </div>
               </div>
               <NoteEditor key={selected.id} note={selected} onDocument={(changes) => updateNote(selected.id, changes)} />

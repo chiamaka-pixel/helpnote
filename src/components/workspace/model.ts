@@ -25,14 +25,6 @@ export type Task = {
   completed: boolean;
 };
 
-export const projectStatuses = ["Active", "On hold", "Completed"] as const;
-export type Project = {
-  id: string;
-  title: string;
-  description: string;
-  status: (typeof projectStatuses)[number];
-};
-
 export type Recording = {
   id: string;
   title: string;
@@ -56,7 +48,6 @@ export type Preferences = { theme: ThemePreference | null; timeZone: string };
 export type WorkspaceData = {
   notes: Note[];
   tasks: Task[];
-  projects: Project[];
   recordings: Recording[];
   categories: Category[];
   preferences: Preferences;

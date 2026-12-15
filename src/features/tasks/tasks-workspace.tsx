@@ -10,6 +10,7 @@ import { Dialog, DialogClose } from "@/components/ui/overlays";
 import { dateKey, setQuery, useClock } from "@/components/workspace/client-utils";
 import { priorities, useWorkspace, type Task } from "@/components/workspace/session";
 import { PageIntro, WorkspaceEmpty } from "@/components/workspace/shared";
+import { projectOptionLabel, type ProjectOption } from "@/features/projects/project-model";
 
 const views = ["All tasks", "Today", "Upcoming", "Completed"] as const;
 
@@ -18,9 +19,9 @@ function dueLabel(value: string) {
   return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(year, month - 1, day));
 }
 
-export function TasksWorkspace() {
+export function TasksWorkspace({ projects }: { projects: ProjectOption[] }) {
   const params = useSearchParams();
-  const { tasks, projects, createTask, updateTask, toggleTask, removeTask, busy, preferences } = useWorkspace();
+  const { tasks, createTask, updateTask, toggleTask, removeTask, busy, preferences } = useWorkspace();
   const [view, setView] = useState<(typeof views)[number]>("All tasks");
   const [priority, setPriority] = useState("");
   const [editingId, setEditingId] = useState("");
@@ -74,7 +75,7 @@ export function TasksWorkspace() {
             <div className="ws-field ws-field-wide"><FormLabel htmlFor="task-title">Task title</FormLabel><TextInput id="task-title" name="title" defaultValue={editing?.title} required pattern={".*\\S.*"} title="Enter a task title with at least one visible character." maxLength={180} placeholder="What needs doing?" /></div>
             <div className="ws-field"><FormLabel htmlFor="task-date">Due date</FormLabel><TextInput id="task-date" name="date" type="date" defaultValue={editing ? editing.date : view === "Today" ? today : undefined} /></div>
             <div className="ws-field"><FormLabel htmlFor="task-priority">Priority</FormLabel><Select id="task-priority" name="priority" defaultValue={editing?.priority ?? "Normal"}>{priorities.map((item) => <option key={item}>{item}</option>)}</Select></div>
-            <div className="ws-field"><FormLabel htmlFor="task-project">Project</FormLabel><Select id="task-project" name="project" defaultValue={editing?.projectId ?? projectId}><option value="">No project</option>{projects.map((project) => <option value={project.id} key={project.id}>{project.title}</option>)}</Select></div>
+            <div className="ws-field"><FormLabel htmlFor="task-project">Project</FormLabel><Select id="task-project" name="project" defaultValue={editing?.projectId ?? projectId}><option value="">No project</option>{projects.map((project) => <option value={project.id} key={project.id}>{projectOptionLabel(project)}</option>)}</Select></div>
             <div className="ws-field ws-field-full"><FormLabel htmlFor="task-description">Description</FormLabel><Textarea id="task-description" name="description" defaultValue={editing?.description} rows={3} /></div>
           </div>
           <div className="ws-inline-actions"><Button type="submit" loading={busy.includes(editing?.id ?? "create-task")}>{editing ? "Save task" : "Add task"}</Button><Button variant="ghost" onClick={() => { setEditingId(""); setQuery({ new: null, project: null }); }}>Cancel</Button></div>
@@ -98,7 +99,7 @@ export function TasksWorkspace() {
               </label>
               <div className="ws-task-metadata">
                 {task.date && <span className="ws-task-date"><CalendarDays size={14} aria-hidden="true" /><time dateTime={task.date}>{dueLabel(task.date)}</time></span>}
-                {project && <Link className="ws-task-project" href={`/projects?id=${project.id}`}>{project.title}</Link>}
+                {project && <Link className="ws-task-project" href={`/projects/${project.id}`}>{projectOptionLabel(project)}</Link>}
                 <span className="ws-task-priority" data-priority={task.priority}>{task.priority}</span>
               </div>
               <div className="ws-inline-actions ws-task-actions">
