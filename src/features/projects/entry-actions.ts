@@ -30,14 +30,19 @@ export async function saveEntry(project: string, id: string, kind: EntryKind, se
       if (value && field.options && !option(field.options, value)) throw new Error(`Choose a valid ${field.label.toLowerCase()}.`);
       if (value && field.type === "url" && !safeProjectUrl(value)) throw new Error("Use an HTTP or HTTPS URL without embedded credentials.");
       if (value) details[field.name] = value;
+      if (!value && field.required) throw new Error(`Enter ${field.label.toLowerCase()}.`);
     }
     const link = (key: string) => {
       const value = text(form, key, 36);
       if (value && !isProjectId(value)) throw new Error("Select a valid linked record.");
       return value || null;
     };
+    if (kind === "issue" && details.status === "resolved" && !details.resolved_on) {
+      details.resolved_on = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Lagos" }).format(new Date());
+    }
     values = { project_id: project, kind, title: text(form, "title", 180, true), body: text(form, "body", 12000), details,
-      note_id: link("note_id"), task_id: link("task_id"), milestone_id: link("milestone_id") };
+      note_id: link("note_id"), task_id: link("task_id"), milestone_id: link("milestone_id"),
+      requirement_id: kind === "decision" ? link("requirement_id") : null };
   } catch (error) {
     return { error: (error as Error).message };
   }

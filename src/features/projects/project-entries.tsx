@@ -30,6 +30,7 @@ function EntryDescription({ entry }: { entry: Row<"project_entries"> }) {
       {entry.note_id && <Link className="hn-button" data-variant="outline" href={`/notes?id=${entry.note_id}`}>Open rich-text note</Link>}
       {entry.task_id && <Link className="hn-button" data-variant="outline" href={projectHref(entry.project_id, "kanban", { task: entry.task_id })}>Open linked task</Link>}
       {entry.milestone_id && <Link className="hn-button" data-variant="outline" href={projectHref(entry.project_id, "roadmap", { milestone: entry.milestone_id })}>Open linked milestone</Link>}
+      {entry.requirement_id && <Link className="hn-button" data-variant="outline" href={projectHref(entry.project_id, "requirements", { entry: entry.requirement_id })}>Open linked requirement</Link>}
     </div>
   </section>;
 }
@@ -67,6 +68,11 @@ export async function ProjectEntries({ project, query, section, kinds }: {
     client.from("tasks").select("id,title").eq("user_id", owner).eq("project_id", project.id).order("title").limit(120),
     client.from("project_milestones").select("id,title").eq("user_id", owner).eq("project_id", project.id).order("position").limit(120),
   ]) : [];
+  const requirements = editKind === "decision" ? await client.from("project_entries").select("id,title")
+    .eq("user_id", owner).eq("project_id", project.id).eq("kind", "requirement").order("title").limit(120) : null;
+  if (requirements?.error) return <ProjectLoadError title="Could not load available requirements." />;
+  const requirementOptions = Object.fromEntries((requirements?.data ?? []).map((item) => [item.id, item.title]));
+  if (row?.requirement_id && !requirementOptions[row.requirement_id]) requirementOptions[row.requirement_id] = "Current linked requirement";
   const optionMap = (index: number, id?: string | null) => {
     const options = Object.fromEntries((choices[index]?.data ?? []).map((item) => [item.id, item.title || "Untitled note"]));
     if (id && !options[id]) options[id] = "Current linked record";
@@ -79,6 +85,7 @@ export async function ProjectEntries({ project, query, section, kinds }: {
     { name: "note_id", label: "Rich-text note", options: optionMap(0, row?.note_id) },
     { name: "task_id", label: "Related task", options: optionMap(1, row?.task_id) },
     { name: "milestone_id", label: "Related milestone", options: optionMap(2, row?.milestone_id) },
+    ...(editKind === "decision" ? [{ name: "requirement_id", label: "Related requirement", options: requirementOptions }] : []),
   ] : [];
   return <>
     {section === "overview" ? <h2>Project brief</h2> : <PageIntro title={`${projectSections[section]} · ${project.title}`} />}
@@ -114,7 +121,7 @@ export async function ProjectEntries({ project, query, section, kinds }: {
     {editKind && (choices.some((choice) => choice.error) ? <ProjectLoadError title="Could not load available related records." />
       : <WorkspaceForm key={creating ? `new-${editKind}` : row?.id} fields={fields} heading={creating ? `New ${entryTypes[editKind].label.toLowerCase()}` : "Edit entry"}
         submit="Save entry" initial={creating || !row ? {} : { title: row.title, body: row.body, ...row.details,
-          note_id: row.note_id, task_id: row.task_id, milestone_id: row.milestone_id }}
+          note_id: row.note_id, task_id: row.task_id, milestone_id: row.milestone_id, requirement_id: row.requirement_id }}
         action={saveEntry.bind(null, project.id, creating ? randomUUID() : row?.id ?? randomUUID(), editKind, section, creating ? null : row?.updated_at ?? null)} />)}
     <section className="ws-list-pane" aria-label="Project entries">
       {records.length ? <ul className="ws-rows">{records.slice(0, workspacePageSize).map((record) => <li key={record.id}>

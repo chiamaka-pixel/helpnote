@@ -9,12 +9,17 @@ import { isProjectId, type ProjectParams } from "@/features/projects/project-mod
 import { ProjectRoadmap } from "@/features/projects/project-roadmap";
 import { ProjectBoard } from "@/features/projects/project-board";
 import { ProjectEntries } from "@/features/projects/project-entries";
+import { ProjectActivity } from "@/features/projects/project-activity";
+import type { EntryKind } from "@/features/projects/entry-model";
 import { progressLabel } from "@/features/projects/workspace-model";
 import { WorkspaceNavigation } from "@/features/projects/workspace-navigation";
 import "@/features/projects/projects.css";
 
 export const metadata = { title: "Project · HelpNote" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<ProjectParams> };
+const entrySections = {
+  research: ["research"], requirements: ["requirement"], engineering: ["engineering", "decision"], issues: ["issue"], journal: ["journal"],
+} satisfies Record<string, EntryKind[]>;
 
 async function ProjectContent({ params, searchParams }: Props) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -37,10 +42,14 @@ async function ProjectContent({ params, searchParams }: Props) {
     <WorkspaceNavigation project={id} section="kanban" />
     <ProjectBoard project={data} query={query} />
   </div>;
-  if (query.section === "research" || query.section === "requirements") return <div className="ws-page">
-    <WorkspaceNavigation project={id} section={query.section} />
-    <ProjectEntries project={data} query={query} section={query.section} kinds={[query.section === "research" ? "research" : "requirement"]} />
-  </div>;
+  if (typeof query.section === "string" && Object.hasOwn(entrySections, query.section)) {
+    const section = query.section as keyof typeof entrySections;
+    return <div className="ws-page">
+      <WorkspaceNavigation project={id} section={section} />
+      <ProjectEntries project={data} query={query} section={section} kinds={entrySections[section]} />
+      {section === "journal" && <ProjectActivity project={id} />}
+    </div>;
+  }
   const progress = await session.client.rpc("project_milestone_progress", { p_project: id });
   const count = progress.data?.[0];
   return <>

@@ -38,11 +38,43 @@ export const entryTypes = {
     { name: "priority", label: "Priority", required: true, options: { Low: "Low", Normal: "Normal", High: "High" } },
     ...longFields({ criteria: "Acceptance criteria", dependencies: "Dependencies" }),
   ] }),
+  engineering: entryType({ label: "Engineering document", body: "Engineering details", fields: [
+    { name: "topic", label: "Engineering topic", required: true, options: {
+      frontend: "Frontend stack", backend: "Backend stack", database: "Database", authentication: "Authentication",
+      authorization: "Authorization", infrastructure: "Infrastructure", architecture: "System architecture",
+      data_architecture: "Database architecture", api: "API specifications", integrations: "Integrations",
+      security: "Security requirements", design: "UI/UX references", testing: "Testing strategy",
+      deployment: "Deployment procedures", constraints: "Technical constraints", debt: "Technical debt",
+    } }, { name: "reference_url", label: "Reference URL", type: "url", max: 1500 },
+  ] }),
+  decision: entryType({ label: "Technical decision", body: "Context and problem", fields: [
+    { name: "status", label: "Decision status", required: true, options: {
+      proposed: "Proposed", accepted: "Accepted", rejected: "Rejected", superseded: "Superseded",
+    } }, { name: "recorded_on", label: "Decision date", type: "date" },
+    ...longFields({ alternatives: "Alternatives", approach: "Selected approach", rationale: "Rationale", consequences: "Consequences" }),
+  ] }),
+  issue: entryType({ label: "Issue", body: "Issue description", fields: [
+    { name: "type", label: "Issue type", required: true, options: {
+      bug: "Bug", blocker: "Blocker", debt: "Technical debt", improvement: "Improvement", security: "Security concern",
+    } },
+    { name: "status", label: "Issue status", required: true, options: {
+      open: "Open", investigating: "Investigating", in_progress: "In progress", resolved: "Resolved", closed: "Closed",
+    } },
+    { name: "severity", label: "Severity", options: { low: "Low", medium: "Medium", high: "High", critical: "Critical" } },
+    { name: "priority", label: "Priority", options: { Low: "Low", Normal: "Normal", High: "High" } },
+    { name: "release", label: "Release reference", max: 160 },
+    { name: "resolved_on", label: "Resolved date", type: "date" },
+    ...longFields({ steps: "Reproduction steps", expected: "Expected behavior", actual: "Actual behavior", resolution: "Resolution notes" }),
+  ] }),
+  journal: entryType({ label: "Journal entry", body: "Work completed", fields: [
+    { name: "recorded_on", label: "Journal date", type: "date", required: true },
+    ...longFields({ challenges: "Current challenges", solutions: "Solutions", lessons: "Lessons learned", decisions: "Decisions", next: "Next actions" }),
+  ] }),
 } satisfies Record<string, EntryType>;
 export type EntryKind = keyof typeof entryTypes;
 export type ProjectEntryFields = {
   project_id: string; kind: EntryKind; title: string; body: string; details: Record<string, string>;
-  note_id: string | null; task_id: string | null; milestone_id: string | null;
+  note_id: string | null; task_id: string | null; milestone_id: string | null; requirement_id: string | null;
   archived_at: string | null; search_document: string;
 };
 

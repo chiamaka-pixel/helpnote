@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-export const projectSections = { overview: "Overview", research: "Research", requirements: "Requirements", roadmap: "Roadmap", kanban: "Kanban" } as const;
+export const projectSections = { overview: "Overview", research: "Research", requirements: "Requirements", engineering: "Engineering",
+  roadmap: "Roadmap", kanban: "Kanban", issues: "Issues", journal: "Journal" } as const;
 export type ProjectSection = keyof typeof projectSections;
 
 export function projectHref(project: string, section: ProjectSection, params?: Record<string, string>) {

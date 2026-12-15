@@ -32,6 +32,10 @@ export type Database = {
       }, "title", "search_document">;
       project_milestones: Table<MilestoneFields, "project_id" | "title">;
       project_entries: Table<ProjectEntryFields, "project_id" | "kind" | "title", "search_document">;
+      project_activity: {
+        Row: { id: string; user_id: string; project_id: string; event: string; created_at: string };
+        Insert: never; Update: never; Relationships: [];
+      };
       recordings: Table<{
         title: string; storage_path: string; mime_type: string; bytes: number; duration_ms: number; status: Recording["status"];
         transcription_status: Recording["transcriptionStatus"]; transcription_lease_until: string | null;
