@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { applyThemePreference } from "@/components/appearance-select";
 import { audioMimeType, audioSaveError, reportAudioFailure, voiceBucket } from "@/features/recordings/audio";
+import { transcriptionEndpoint, type TranscriptionResponse, type TranscriptionSnapshot } from "@/features/recordings/transcription";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { isWorkspaceOwner } from "@/lib/supabase/config";
 import type { Update } from "@/lib/supabase/database";
 import { noteFromRow, preferencesFromRow, projectFromRow, recordingFromRow, result, taskFromRow } from "@/lib/supabase/workspace-data";
 import type { Note, Preferences, Project, Recording, Task, WorkspaceData } from "./model";
+import { appendNoteText } from "./note-text";
 import { SaveConflict, useSaveQueue } from "./use-save-queue";
 
 const defaultCategories = ["Personal", "Work", "Ideas"];
@@ -76,15 +78,19 @@ export function useWorkspaceData(initial: WorkspaceData) {
     return id;
   }
 
-  function createNote(projectId = "") {
+  function createNote(projectId = "", initialContent?: Pick<Note, "title" | "document" | "text">, category = "") {
     return operate("create-note", "Could not create the note. Try again.", async () => {
       const client = browserSupabase();
-      const id = createId("note", projectId);
-      const write = await client.from("notes").upsert({ id, project_id: projectId || null }, { onConflict: "id", ignoreDuplicates: true });
+      const id = createId("note", [projectId, initialContent, category]);
+      const category_id = await categoryId(category);
+      const write = await client.from("notes").upsert({
+        id, project_id: projectId || null, category_id,
+        ...(initialContent && { title: initialContent.title, document: initialContent.document, plain_text: initialContent.text }),
+      }, { onConflict: "id", ignoreDuplicates: true });
       if (write.error) throw write.error;
       const row = result(await client.from("notes").select("*").eq("id", id).single());
       creationIds.current.delete("note");
-      const note = noteFromRow(row, data.categories);
+      const note = { ...noteFromRow(row, data.categories), category };
       drafts.current.set(id, note);
       savedNoteRevisions.current.set(id, note.revision);
       setCollection("notes", (items) => [note, ...items.filter((item) => item.id !== id)]);
@@ -107,6 +113,48 @@ export function useWorkspaceData(initial: WorkspaceData) {
     return category.id;
   }
 
+  async function persistNote(draft: Note, token: string) {
+    const { id } = draft;
+    const revision = savedNoteRevisions.current.get(id);
+    if (revision === undefined) throw new SaveConflict();
+    const client = browserSupabase();
+    const row = {
+      title: draft.title, category_id: await categoryId(draft.category), project_id: draft.projectId || null,
+      pinned: draft.pinned, document: draft.document ?? null, plain_text: draft.text, save_token: token,
+    };
+    const update = await client.from("notes").update(row).eq("id", id).eq("revision", revision)
+      .select("revision,updated_at").maybeSingle();
+    if (update.error) throw update.error;
+    let saved = update.data;
+    if (!saved) {
+      const current = await client.from("notes").select("revision,updated_at,save_token").eq("id", id).maybeSingle();
+      if (current.error) throw current.error;
+      if (!current.data || current.data.save_token !== token) throw new SaveConflict();
+      saved = current.data;
+    }
+    savedNoteRevisions.current.set(id, saved.revision);
+    const confirmed = { ...draft, updatedAt: Date.parse(saved.updated_at), revision: saved.revision };
+    setSavedNotes((items) => items.map((note) => note.id === id ? confirmed : note));
+    return confirmed;
+  }
+
+  async function appendToNote(id: string, text: string, assignments: Partial<Pick<Note, "category" | "projectId">>, token: string) {
+    const previous = drafts.current.get(id);
+    if (!previous || saves.has(id) || operationKeys.current.has(id)) return "busy";
+    return operate(id, "Could not append the text. Try again.", async () => {
+      const next = { ...previous, ...assignments, ...appendNoteText(previous.document, previous.text, text) };
+      try {
+        const confirmed = await persistNote(next, token);
+        drafts.current.set(id, confirmed);
+        setCollection("notes", (items) => items.map((note) => note.id === id ? confirmed : note));
+        return "saved";
+      } catch (error) {
+        if (error instanceof SaveConflict) return "conflict";
+        throw error;
+      }
+    });
+  }
+
   function updateNote(id: string, changes: Partial<Pick<Note, "title" | "category" | "projectId" | "pinned" | "document" | "text">>) {
     const previous = drafts.current.get(id);
     if (!previous || operationKeys.current.has(id)) return;
@@ -116,28 +164,8 @@ export function useWorkspaceData(initial: WorkspaceData) {
 
     const token = crypto.randomUUID();
     saves.enqueue(id, async () => {
-      const client = browserSupabase();
-      const revision = savedNoteRevisions.current.get(id);
-      if (revision === undefined) throw new SaveConflict();
-      const row = {
-        title: draft.title, category_id: await categoryId(draft.category), project_id: draft.projectId || null,
-        pinned: draft.pinned, document: draft.document ?? null, plain_text: draft.text, save_token: token,
-      };
-      const update = await client.from("notes").update(row).eq("id", id).eq("revision", revision)
-        .select("revision,updated_at").maybeSingle();
-      if (update.error) throw update.error;
-      let saved = update.data;
-      if (!saved) {
-        const current = await client.from("notes").select("revision,updated_at,save_token").eq("id", id).maybeSingle();
-        if (current.error) throw current.error;
-        if (!current.data || current.data.save_token !== token) throw new SaveConflict();
-        saved = current.data;
-      }
-      savedNoteRevisions.current.set(id, saved.revision);
-      const updatedAt = Date.parse(saved.updated_at);
-      const nextRevision = saved.revision;
-      setSavedNotes((items) => items.map((note) => note.id === id ? { ...draft, updatedAt, revision: nextRevision } : note));
-      setCollection("notes", (items) => items.map((note) => note.id === id ? { ...note, updatedAt, revision: nextRevision } : note));
+      const { updatedAt, revision } = await persistNote(draft, token);
+      setCollection("notes", (items) => items.map((note) => note.id === id ? { ...note, updatedAt, revision } : note));
     }, 500);
   }
 
@@ -306,7 +334,7 @@ export function useWorkspaceData(initial: WorkspaceData) {
     const id = crypto.randomUUID();
     const recording: Recording = { id, title: `Recording · ${stamp}`, path: `${data.userId}/${id}`,
       mimeType, duration: Math.round(duration), createdAt, transcript: "", savedTranscript: "", status: "uploading",
-      uploadError, localOnly: Boolean(uploadError) };
+      transcriptionStatus: "idle", transcriptionLanguages: [], uploadError, localOnly: Boolean(uploadError) };
     const url = URL.createObjectURL(blob);
     audioDrafts.current.set(id, { blob: blob.slice(0, blob.size, mimeType), url });
     setPreviews((current) => ({ ...current, [id]: url }));
@@ -335,6 +363,7 @@ export function useWorkspaceData(initial: WorkspaceData) {
   }
 
   function updateRecording(id: string, transcript: string) {
+    if (operationKeys.current.has(id)) return;
     setCollection("recordings", (items) => items.map((recording) => recording.id === id ? { ...recording, transcript } : recording));
     saves.enqueue(id, async () => {
       const { error } = await browserSupabase().from("transcripts").upsert(
@@ -343,6 +372,46 @@ export function useWorkspaceData(initial: WorkspaceData) {
       if (error) throw error;
       setCollection("recordings", (items) => items.map((recording) => recording.id === id ? { ...recording, savedTranscript: transcript } : recording));
     }, 500);
+  }
+
+  const applyTranscription = useCallback((id: string, snapshot: TranscriptionSnapshot) => {
+    setData((current) => ({
+      ...current,
+      recordings: current.recordings.map((recording) => {
+        if (recording.id !== id || recording.status !== "ready") return recording;
+        const applyContent = !recording.savedTranscript.trim() && recording.transcript === recording.savedTranscript;
+        return {
+          ...recording,
+          transcriptionStatus: snapshot.status,
+          ...(snapshot.status === "completed" && { transcriptionError: undefined }),
+          ...(applyContent && { transcript: snapshot.content, savedTranscript: snapshot.content, transcriptionLanguages: snapshot.languages }),
+        };
+      }),
+    }));
+  }, []);
+
+  function transcribeRecording(id: string) {
+    const recording = data.recordings.find((item) => item.id === id);
+    if (recording?.status !== "ready" || recording.transcript.trim() ||
+      recording.transcriptionStatus === "processing" || saves.has(id)) return;
+    return operate(id, "Could not start transcription. Try again.", async () => {
+      setCollection("recordings", (items) => items.map((item) => item.id === id
+        ? { ...item, transcriptionStatus: "processing", transcriptionError: undefined } : item));
+      let message = "Could not confirm transcription. Check its status before retrying.";
+      try {
+        const response = await fetch(transcriptionEndpoint(id), { method: "POST" });
+        const payload: TranscriptionResponse = await response.json();
+        if (payload.transcription) {
+          applyTranscription(id, payload.transcription);
+          return;
+        }
+        message = payload.message ?? message;
+      } catch {
+        // The status request can recover a completed transcript after an interrupted response.
+      }
+      setCollection("recordings", (items) => items.map((item) => item.id === id
+        ? { ...item, transcriptionStatus: "failed", transcriptionError: message } : item));
+    });
   }
 
   function updatePreferences(changes: Partial<Preferences>) {
@@ -370,7 +439,7 @@ export function useWorkspaceData(initial: WorkspaceData) {
     busy, operationError, clearError: () => setOperationError(""), saves, previews,
     hasPendingWork: busy.length > 0 || Object.keys(previews).length > 0 ||
       Object.values(saves.statuses).some(({ status }) => status !== "saved"),
-    createNote, updateNote, removeNote, createTask, updateTask, toggleTask, removeTask, createProject, updateProject,
-    addRecording, uploadRecording, removeRecording, updateRecording, updatePreferences,
+    createNote, updateNote, appendToNote, removeNote, createTask, updateTask, toggleTask, removeTask, createProject, updateProject,
+    addRecording, uploadRecording, removeRecording, updateRecording, applyTranscription, transcribeRecording, updatePreferences,
   };
 }

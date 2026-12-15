@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/react";
+import type { TranscriptionStatus } from "@/features/recordings/transcription";
 import type { ThemePreference } from "@/lib/appearance";
 
 export type Note = {
@@ -41,6 +42,9 @@ export type Recording = {
   createdAt: number;
   transcript: string;
   savedTranscript: string;
+  transcriptionStatus: TranscriptionStatus;
+  transcriptionLanguages: string[];
+  transcriptionError?: string;
   status: "uploading" | "ready" | "deleting";
   uploadError?: string;
   localOnly?: boolean;

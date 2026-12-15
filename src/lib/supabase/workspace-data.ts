@@ -21,7 +21,8 @@ export function projectFromRow(row: Row<"projects">): Project {
 
 export function recordingFromRow(row: Row<"recordings">, transcript = ""): Recording {
   return { id: row.id, title: row.title, path: row.storage_path, mimeType: row.mime_type,
-    duration: row.duration_ms, createdAt: Date.parse(row.created_at), status: row.status, transcript, savedTranscript: transcript };
+    duration: row.duration_ms, createdAt: Date.parse(row.created_at), status: row.status, transcript, savedTranscript: transcript,
+    transcriptionStatus: row.transcription_status ?? "idle", transcriptionLanguages: row.transcription_languages ?? [] };
 }
 
 export function preferencesFromRow(row: Row<"user_settings"> | null): Preferences {

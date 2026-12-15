@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { audioLimit } from "./audio";
 
 type Phase = "idle" | "requesting" | "recording" | "paused" | "processing";
 type Capture = {
@@ -67,10 +68,14 @@ export function useRecorder(onComplete: (blob: Blob, duration: number) => void) 
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       const capture: Capture = { recorder, stream, started: performance.now(), accumulated: 0 };
       const chunks: Blob[] = [];
+      let bytes = 0;
       current.current = capture;
 
       recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
+        if (!event.data.size) return;
+        chunks.push(event.data);
+        bytes += event.data.size;
+        if (bytes >= audioLimit && current.current === capture && recorder.state !== "inactive") stop();
       };
       recorder.onerror = () => {
         if (current.current !== capture) return;
@@ -91,7 +96,7 @@ export function useRecorder(onComplete: (blob: Blob, duration: number) => void) 
         else setError("No audio was captured. Try a longer recording.");
       };
 
-      recorder.start();
+      recorder.start(1000);
       setPhase("recording");
 
       let analyzer: AnalyserNode | undefined;

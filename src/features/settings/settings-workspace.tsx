@@ -27,8 +27,9 @@ export function SettingsWorkspace() {
   }
 
   return (
-    <div className="ws-page">
+    <div className="ws-page ws-settings-page">
       <PageIntro title="Settings" description="Manage your account and workspace preferences." />
+      <div className="ws-settings-panel">
       <section className="ws-settings-section" aria-labelledby="appearance-title">
         <div><h2 id="appearance-title">Appearance</h2><p>Choose a theme for your workspace.</p></div>
         <AppearanceSelect className="ws-sidebar-theme ws-settings-appearance" onPreferenceChange={(theme) => updatePreferences({ theme })} />
@@ -55,6 +56,7 @@ export function SettingsWorkspace() {
           <div><dt>Voice recordings</dt><dd>Audio is stored privately. You can write or paste a transcript on a recording.</dd></div>
         </dl>
       </section>
+      </div>
     </div>
   );
 }

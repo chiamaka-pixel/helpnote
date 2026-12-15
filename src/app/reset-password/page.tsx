@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { BrandMark, Wordmark } from "@/components/brand";
+import { AuthFrame } from "@/features/auth/auth-frame";
 import { Alert } from "@/components/ui/feedback";
 import { WorkspaceLoading } from "@/components/workspace/shared";
 import { recoveryCookie } from "@/features/auth/recovery";
@@ -27,10 +27,8 @@ async function RecoverySession() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="ws-page ws-auth">
-      <div className="ws-brand"><BrandMark /><Wordmark /></div>
-      <h1>Reset password</h1>
+    <AuthFrame title="Reset password">
       <Suspense fallback={<WorkspaceLoading />}><RecoverySession /></Suspense>
-    </main>
+    </AuthFrame>
   );
 }

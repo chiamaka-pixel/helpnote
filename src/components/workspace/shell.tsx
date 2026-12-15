@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { AudioLines, CheckSquare, FileText, Folder, LayoutGrid, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, UserRound } from "lucide-react";
+import { AudioLines, CheckSquare, FileText, Folder, LayoutGrid, Menu, PanelLeftClose, PanelLeftOpen, Plus, ScanText, Search, Settings, UserRound } from "lucide-react";
 import { AppearanceSelect } from "@/components/appearance-select";
 import { BrandMark, Wordmark } from "@/components/brand";
 import { Button, IconButton } from "@/components/ui/button";
@@ -13,11 +13,12 @@ import type { WorkspaceData } from "./model";
 import { WorkspaceProvider, useWorkspace } from "./session";
 
 const navigation = [
-  { href: "/", label: "Dashboard", icon: LayoutGrid },
+  { href: "/", label: "Overview", icon: LayoutGrid },
   { href: "/notes", label: "My Notes", icon: FileText },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/projects", label: "Projects", icon: Folder },
   { href: "/voice-notes", label: "Voice Notes", icon: AudioLines },
+  { href: "/scanner", label: "Document Scanner", icon: ScanText },
   { href: "/search", label: "Search", icon: Search },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
@@ -35,10 +36,11 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
 }
 
 function Personal({ onNavigate }: { onNavigate?: () => void }) {
+  const { email } = useWorkspace();
   return (
     <Link className="ws-personal" href="/settings" onClick={onNavigate}>
       <span className="ws-avatar"><UserRound size={16} aria-hidden="true" /></span>
-      <span className="ws-personal-text"><strong>Personal workspace</strong><small>Private workspace</small></span>
+      <span className="ws-personal-text"><strong>Personal workspace</strong>{email && <small>{email}</small>}</span>
     </Link>
   );
 }
@@ -101,11 +103,14 @@ function Shell({ children }: { children: ReactNode }) {
                 <AppearanceSelect className="ws-sidebar-theme" onPreferenceChange={(theme) => updatePreferences({ theme })} /><Personal onNavigate={() => setDrawer(false)} />
               </Dialog>
             </div>
+            <Link href="/" className="ws-mobile-brand" aria-label="HelpNote home"><BrandMark /><Wordmark /></Link>
             <span className="ws-header-breadcrumb">Workspace <span aria-hidden="true">/</span></span>
-            <strong>{current?.label ?? "HelpNote"}</strong>
+            <strong className="ws-header-page">{current?.label ?? "HelpNote"}</strong>
           </div>
           <div className="ws-header-actions">
-            <Link className="hn-button hn-icon-button" data-variant="ghost" href="/search" aria-label="Search workspace" title="Search workspace (Ctrl or ⌘ + K)"><Search size={18} aria-hidden="true" /></Link>
+            <Link className="hn-button ws-header-search" data-variant="outline" href="/search" title="Search workspace (Ctrl or ⌘ + K)">
+              <Search size={16} aria-hidden="true" /><span>Search workspace</span><kbd aria-hidden="true">Ctrl K</kbd>
+            </Link>
             {creation && <Link className="hn-button ws-header-create" href={creation.href}><Plus aria-hidden="true" />{creation.label}</Link>}
             {(pathname === "/" || pathname === "/notes") && <Button className="ws-header-create" loading={busy.includes("create-note")} onClick={async () => {
               const id = await createNote();

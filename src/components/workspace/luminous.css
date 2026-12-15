@@ -1,0 +1,104 @@
+.ws-luminous-field {
+  --light-x: 79%;
+  --light-y: 46%;
+  --ambient: light-dark(rgb(175 175 179 / 29%), rgb(241 243 246 / 13%));
+  --dot: light-dark(rgb(26 26 30 / 14%), rgb(255 255 255 / 13%));
+  --spark: light-dark(#53535b, #fff);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 88% at var(--light-x) var(--light-y), var(--ambient), transparent 78%);
+}
+
+.ws-luminous-grid, .ws-luminous-particles { position: absolute; inset: 0; }
+.ws-luminous-grid {
+  background-image: radial-gradient(circle, var(--dot) .55px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 64% 85% at var(--light-x) var(--light-y), black, transparent 78%);
+}
+
+.ws-luminous-particles i {
+  position: absolute;
+  inset: var(--spark-top) auto auto var(--spark-inset);
+  inline-size: var(--spark-size, 2px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--spark);
+  box-shadow: 0 0 9px 2px color-mix(in srgb, var(--spark), transparent 72%);
+  opacity: .44;
+}
+.ws-luminous-particles i:nth-child(1) { --spark-top: 22%; --spark-inset: 66%; }
+.ws-luminous-particles i:nth-child(2) { --spark-top: 48%; --spark-inset: 87%; --spark-size: 3px; }
+.ws-luminous-particles i:nth-child(3) { --spark-top: 74%; --spark-inset: 69%; }
+.ws-luminous-particles i:nth-child(4) { --spark-top: 18%; --spark-inset: 91%; --spark-size: 1px; }
+.ws-luminous-particles i:nth-child(5) { --spark-top: 82%; --spark-inset: 94%; }
+
+.ws-luminous-orbit {
+  position: absolute;
+  inset: var(--light-y) auto auto var(--light-x);
+  width: min(35rem, 62%);
+  height: min(14rem, 68%);
+  translate: -50% -50%;
+  rotate: -27deg;
+  border-radius: 50%;
+  border: 1px solid light-dark(rgb(31 31 35 / 17%), rgb(255 255 255 / 29%));
+  box-shadow: inset 0 7px 25px light-dark(rgb(255 255 255 / 63%), rgb(250 250 255 / 8%)),
+    0 -3px 12px light-dark(rgb(255 255 255 / 82%), rgb(250 250 255 / 12%));
+  mask-image: linear-gradient(120deg, transparent 3%, black 43%, black 73%, transparent 98%);
+}
+.ws-luminous-orbit::before, .ws-luminous-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border: 1px solid light-dark(rgb(31 31 35 / 13%), rgb(255 255 255 / 18%));
+  border-radius: inherit;
+}
+.ws-luminous-orbit::after { inset: 22%; opacity: .55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws-luminous-particles i { animation: ws-twinkle 8s ease-in-out infinite alternate; }
+  .ws-luminous-particles i:nth-child(even) { animation-delay: -4s; }
+  @keyframes ws-twinkle { from { opacity: .32; } to { opacity: .7; } }
+}
+
+.ws-auth {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--page-gutter);
+  background: light-dark(#f5f5f4, #000);
+}
+.ws-auth .ws-luminous-field { --light-x: 50%; --light-y: 40%; }
+.ws-auth .ws-luminous-orbit { width: min(54rem, 100%); height: min(27rem, 55%); rotate: -19deg; }
+.ws-auth-card {
+  display: grid;
+  gap: var(--space-6);
+  inline-size: min(100%, 27rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: light-dark(rgb(255 255 255 / 95%), rgb(10 10 10 / 96%));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 1px light-dark(#fff, rgb(255 255 255 / 11%)),
+    0 24px 70px light-dark(rgb(39 39 41 / 10%), rgb(0 0 0 / 75%));
+}
+.ws-auth-card > .ws-brand { min-block-size: auto; }
+.ws-auth-heading h1 { font-size: var(--type-page); font-weight: 630; letter-spacing: var(--tracking-heading); line-height: 1.2; }
+.ws-auth-heading p { margin-block-start: .45rem; color: var(--text-secondary); font-size: var(--type-secondary); }
+.ws-auth-card .ws-form { margin: 0; padding: 0; border: 0; background: none; gap: var(--space-4); }
+.ws-auth-card .ws-form > .hn-button { margin-block-start: var(--space-1); }
+.ws-auth-footer { border-block-start: 1px solid var(--border); padding-block-start: var(--space-4); font-size: var(--type-secondary); }
+.ws-auth-footer a { color: var(--text-secondary); text-decoration: underline; text-underline-offset: .25em; }
+.ws-auth-footer a:hover { color: var(--text); }
+.ws-auth-theme { width: 8rem; }
+
+@media (width < 36rem) {
+  .ws-luminous-field { --light-x: 91%; --light-y: 24%; }
+  .ws-luminous-orbit { width: min(27rem, 76%); height: 40%; opacity: .4; }
+  .ws-auth .ws-luminous-orbit { opacity: .7; }
+}

@@ -26,12 +26,20 @@ export type Database = {
       projects: Table<{ title: string; description: string; status: Project["status"] }, "title">;
       recordings: Table<{
         title: string; storage_path: string; mime_type: string; bytes: number; duration_ms: number; status: Recording["status"];
+        transcription_status: Recording["transcriptionStatus"]; transcription_lease_until: string | null;
+        transcription_languages: string[];
       }, "title" | "mime_type" | "bytes" | "duration_ms", "storage_path">;
       transcripts: Table<{ recording_id: string; content: string }, "recording_id">;
       user_settings: Table<{ theme: ThemePreference | null; time_zone: string | null }>;
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      claim_recording_transcription: { Args: { p_recording_id: string }; Returns: string | null };
+      finish_recording_transcription: {
+        Args: { p_recording_id: string; p_lease_until: string; p_content: string | null; p_languages: string[] };
+        Returns: boolean;
+      };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

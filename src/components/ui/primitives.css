@@ -26,7 +26,7 @@
   max-inline-size: 100%;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--button-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--button-background);
   color: var(--button-foreground);
   font-size: var(--type-label);
@@ -34,7 +34,7 @@
   line-height: var(--leading-compact);
   text-align: center;
   cursor: pointer;
-  transition: border-color var(--duration-fast);
+  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast);
 }
 
 .hn-button[data-variant="secondary"],
@@ -50,7 +50,7 @@
 .hn-button[data-variant="secondary"] { --button-background: var(--elevated); }
 .hn-button[data-variant="outline"],
 .hn-button[data-variant="ghost"] { --button-background: transparent; }
-.hn-button[data-variant="outline"] { --button-border: var(--control-border); }
+.hn-button[data-variant="outline"] { --button-border: var(--border-strong); }
 .hn-button[data-variant="destructive"] {
   --button-background: var(--error-surface);
   --button-foreground: var(--error);

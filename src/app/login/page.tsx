@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppearanceSelect } from "@/components/appearance-select";
-import { BrandMark, Wordmark } from "@/components/brand";
 import { WorkspaceLoading } from "@/components/workspace/shared";
 import { LoginForm } from "@/features/auth/auth-forms";
+import { AuthFrame } from "@/features/auth/auth-frame";
 import { isWorkspaceOwner } from "@/lib/supabase/config";
 import { serverSupabase } from "@/lib/supabase/server";
 import "@/components/workspace/workspace.css";
@@ -19,13 +18,9 @@ async function SignIn() {
     if (isWorkspaceOwner(data.user)) redirect("/");
   }
   return (
-    <main className="ws-page ws-auth">
-      <div className="ws-brand"><BrandMark /><Wordmark /></div>
-      <h1>Sign in</h1>
+    <AuthFrame title="Sign in" description="Sign in to your private workspace." footer={<Link href="/recover">Forgot password?</Link>}>
       <LoginForm />
-      <Link className="hn-button" data-variant="ghost" href="/recover">Forgot password?</Link>
-      <AppearanceSelect className="ws-sidebar-theme" />
-    </main>
+    </AuthFrame>
   );
 }
 

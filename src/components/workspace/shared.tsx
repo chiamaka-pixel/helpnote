@@ -11,8 +11,8 @@ export function PageIntro({ title, description, aside }: { title: string; descri
   );
 }
 
-export function SectionHeading({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
-  return <div className="ws-section-heading"><h2>{title}</h2><Link href={href}>{linkLabel}<ArrowUpRight size={15} aria-hidden="true" /></Link></div>;
+export function SectionHeading({ title, href, linkLabel, count }: { title: string; href: string; linkLabel: string; count?: number }) {
+  return <div className="ws-section-heading"><h2>{title}{count !== undefined && <> <span className="ws-section-count">{count}</span></>}</h2><Link href={href}>{linkLabel}<ArrowUpRight size={14} aria-hidden="true" /></Link></div>;
 }
 
 export function WorkspaceEmpty({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {

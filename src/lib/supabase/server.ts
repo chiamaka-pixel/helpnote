@@ -5,8 +5,9 @@ import { supabaseConfig } from "./config";
 import type { Database } from "./database";
 
 export async function serverSupabase(writable = false) {
-  const { url, key } = supabaseConfig();
+  // Suspend at the request boundary before reading configuration while prerendering the app shell.
   const jar = await cookies();
+  const { url, key } = supabaseConfig();
   const secure = (await headers()).get("x-forwarded-proto") === "https";
   // Supabase uses the current time to check session expiry.
   await io();

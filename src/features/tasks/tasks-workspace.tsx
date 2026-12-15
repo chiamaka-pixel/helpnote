@@ -1,10 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CalendarDays, CheckSquare, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
-import { Badge } from "@/components/ui/feedback";
 import { Checkbox, FormLabel, Select, Textarea, TextInput } from "@/components/ui/fields";
 import { Dialog, DialogClose } from "@/components/ui/overlays";
 import { dateKey, setQuery, useClock } from "@/components/workspace/client-utils";
@@ -65,7 +65,7 @@ export function TasksWorkspace() {
   }
 
   return (
-    <div className="ws-page">
+    <div className="ws-page ws-tasks-page">
       <PageIntro title="Tasks" description="Keep track of what needs doing and what’s already done." />
       {(adding || editing) && (
         <form key={editing?.id ?? "new"} className="ws-form" onSubmit={submit} aria-label={editing ? "Edit task" : "New task"}>
@@ -88,12 +88,19 @@ export function TasksWorkspace() {
           <Select aria-label="Filter by priority" value={priority} onChange={(event) => { setQuery({ id: null }); setPriority(event.target.value); }}><option value="">All priorities</option>{priorities.map((item) => <option key={item}>{item}</option>)}</Select>
         </div>
         {shown.length ? (
-          <ul className="ws-task-list">{shown.map((task) => (
+          <ul className="ws-task-list">{shown.map((task) => {
+            const project = projects.find(({ id }) => id === task.projectId);
+            return (
             <li key={task.id} data-highlighted={highlightedId === task.id || undefined}
               ref={highlightedId === task.id ? highlightedRow : undefined} tabIndex={highlightedId === task.id ? -1 : undefined}>
-              <label className="ws-task-check"><Checkbox checked={task.completed} disabled={busy.includes(task.id)} onChange={() => toggleTask(task.id)} /><span data-completed={task.completed || undefined}>{task.title}</span></label>
-              {task.date && <span className="ws-task-date"><CalendarDays size={15} aria-hidden="true" /><time dateTime={task.date}>{dueLabel(task.date)}</time></span>}
-              <Badge tone={task.priority === "High" ? "warning" : "neutral"}>{task.priority}</Badge>
+              <label className="ws-task-check"><Checkbox aria-label={task.title} checked={task.completed} disabled={busy.includes(task.id)} onChange={() => toggleTask(task.id)} />
+                <span className="ws-task-text"><strong data-completed={task.completed || undefined}>{task.title}</strong>{task.description && <small>{task.description}</small>}</span>
+              </label>
+              <div className="ws-task-metadata">
+                {task.date && <span className="ws-task-date"><CalendarDays size={14} aria-hidden="true" /><time dateTime={task.date}>{dueLabel(task.date)}</time></span>}
+                {project && <Link className="ws-task-project" href={`/projects?id=${project.id}`}>{project.title}</Link>}
+                <span className="ws-task-priority" data-priority={task.priority}>{task.priority}</span>
+              </div>
               <div className="ws-inline-actions ws-task-actions">
                 <IconButton aria-label={`Edit task: ${task.title}`} title="Edit task" disabled={busy.includes(task.id)} onClick={() => {
                   setQuery({ new: null, project: null }); setEditingId(task.id);
@@ -103,7 +110,7 @@ export function TasksWorkspace() {
                   footer={<><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><DialogClose asChild><Button variant="destructive" onClick={() => removeTask(task.id)}>Delete task</Button></DialogClose></>} />
               </div>
             </li>
-          ))}</ul>
+          ); })}</ul>
         ) : (
           <div className="ws-pane-empty">
             <WorkspaceEmpty icon={CheckSquare} title={tasks.length ? "No tasks in this view" : "No tasks yet"}>{tasks.length ? "Change the view or priority to see other tasks." : "Add a task to give your next step a place to land."}</WorkspaceEmpty>

@@ -1,8 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isWorkspaceOwner } from "@/lib/supabase/config";
 import { serverSupabase } from "@/lib/supabase/server";
+import { recoveryCookie } from "./recovery";
 import { logSignIn } from "./sign-in-diagnostics";
 
 export async function signIn(_previous: string, form: FormData): Promise<string> {
@@ -24,6 +26,7 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
     }
     return "Sign-in failed. Check your email and password and try again.";
   }
+  (await cookies()).delete(recoveryCookie);
   if (!isWorkspaceOwner(data.user)) {
     logSignIn("owner_denied");
     await supabase.auth.signOut({ scope: "local" });
@@ -37,5 +40,6 @@ export async function signOut(): Promise<string> {
   const supabase = await serverSupabase(true);
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) return "Sign-out failed. Try again.";
+  (await cookies()).delete(recoveryCookie);
   redirect("/login");
 }
