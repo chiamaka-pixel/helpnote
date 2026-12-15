@@ -3,13 +3,22 @@ import { cache } from "react";
 import { isWorkspaceOwner } from "@/lib/supabase/config";
 import { serverSupabase } from "@/lib/supabase/server";
 import { allRows, result } from "@/lib/supabase/workspace-data";
-import { projectPageSize, projectSearchQuery, type readProjectFilters } from "./project-model";
+import { isProjectId, projectPageSize, projectSearchQuery, type readProjectFilters } from "./project-model";
 
 export const projectSession = cache(async (writable = false) => {
   const client = await serverSupabase(writable);
   const { data: { user } } = await client.auth.getUser();
   return user && isWorkspaceOwner(user) ? { client, owner: user.id } : null;
 });
+
+export async function activeProjectSession(project: string) {
+  if (!isProjectId(project)) return null;
+  const session = await projectSession(true);
+  if (!session) return null;
+  const { data } = await session.client.from("projects").select("id")
+    .eq("id", project).eq("user_id", session.owner).is("archived_at", null).maybeSingle();
+  return data ? session : null;
+}
 
 export async function listProjects({ client, owner }: NonNullable<Awaited<ReturnType<typeof projectSession>>>,
   filters: ReturnType<typeof readProjectFilters>) {

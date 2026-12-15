@@ -10,6 +10,8 @@ import { ProjectRoadmap } from "@/features/projects/project-roadmap";
 import { ProjectBoard } from "@/features/projects/project-board";
 import { ProjectEntries } from "@/features/projects/project-entries";
 import { ProjectActivity } from "@/features/projects/project-activity";
+import { ProjectSummary } from "@/features/projects/project-summary";
+import { ProjectTools } from "@/features/projects/project-tools";
 import type { EntryKind } from "@/features/projects/entry-model";
 import { progressLabel } from "@/features/projects/workspace-model";
 import { WorkspaceNavigation } from "@/features/projects/workspace-navigation";
@@ -57,7 +59,11 @@ async function ProjectContent({ params, searchParams }: Props) {
     <div className="ws-page hn-project-nav-page"><WorkspaceNavigation project={id} section="overview" /></div>
     <ProjectDetail project={data} notice={typeof query.notice === "string" ? query.notice : ""}
       progress={count ? progressLabel(count.completed, count.total) : "Unavailable"} />
-    <div className="ws-page"><ProjectEntries project={data} query={query} section="overview" kinds={["overview"]} /></div>
+    <div className="ws-page">
+      <ProjectTools project={id} archived={Boolean(data.archived_at)} />
+      <ProjectSummary id={id} />
+      <ProjectEntries project={data} query={query} section="overview" kinds={["overview"]} />
+    </div>
   </>;
 }
 

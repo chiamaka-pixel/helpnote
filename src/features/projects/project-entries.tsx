@@ -50,14 +50,15 @@ export async function ProjectEntries({ project, query, section, kinds }: {
   const kind = kinds.find((value) => value === query.kind);
   const selected = typeof query.entry === "string" && isProjectId(query.entry) ? query.entry : null;
   const creating = kinds.find((value) => value === query.new);
-  const base = () => client.from("project_entries").select("*").eq("user_id", owner).eq("project_id", project.id).in("kind", kinds);
-  let listing = archived ? base().not("archived_at", "is", null) : base().is("archived_at", null);
+  const entries = client.from("project_entries");
+  let listing = entries.select("id,title,kind,updated_at").eq("user_id", owner).eq("project_id", project.id).in("kind", kinds);
+  listing = archived ? listing.not("archived_at", "is", null) : listing.is("archived_at", null);
   if (kind) listing = listing.eq("kind", kind);
   if (q && search) listing = listing.textSearch("search_document", search, { config: "simple" });
   const offset = (page - 1) * workspacePageSize;
   const [list, current] = await Promise.all([
     q && !search ? null : listing.order("updated_at", { ascending: false }).order("id").range(offset, offset + workspacePageSize),
-    selected ? base().eq("id", selected).maybeSingle() : null,
+    selected ? entries.select("*").eq("user_id", owner).eq("project_id", project.id).in("kind", kinds).eq("id", selected).maybeSingle() : null,
   ]);
   if (list?.error || current?.error) return <ProjectLoadError title="Could not load project documentation." />;
   const row = current?.data;

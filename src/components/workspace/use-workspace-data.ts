@@ -16,6 +16,11 @@ const defaultCategories = ["Personal", "Work", "Ideas"];
 
 export function useWorkspaceData(initial: WorkspaceData) {
   const [data, setData] = useState(initial);
+  const [lastTaskSnapshot, setLastTaskSnapshot] = useState(initial.tasks);
+  if (initial.tasks !== lastTaskSnapshot) {
+    setLastTaskSnapshot(initial.tasks);
+    setData((current) => ({ ...current, tasks: initial.tasks }));
+  }
   const [savedNotes, setSavedNotes] = useState(initial.notes);
   const [busy, setBusy] = useState<string[]>([]);
   const [operationError, setOperationError] = useState("");

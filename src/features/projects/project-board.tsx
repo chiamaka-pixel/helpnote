@@ -29,10 +29,11 @@ export async function ProjectBoard({ project, query }: { project: Row<"projects"
   const milestone = typeof query.filter_milestone === "string" && isProjectId(query.filter_milestone) ? query.filter_milestone : null;
   const editId = typeof query.task === "string" && isProjectId(query.task) ? query.task : null;
   const createIn = typeof query.new === "string" ? option(boardStatuses, query.new) : null;
-  const tasks = () => session.client.from("tasks").select("*").eq("user_id", session.owner).eq("project_id", project.id);
+  const tasks = session.client.from("tasks");
   const [columns, milestones, editing, taskOptions] = await Promise.all([
     Promise.all(statuses.map(async (status) => {
-      let request = tasks();
+      let request = tasks.select("id,title,due_date,priority,board_status,position,milestone_id,parent_task_id,depends_on_task_id,blocker,updated_at")
+        .eq("user_id", session.owner).eq("project_id", project.id);
       if (status === "backlog" || status === "done") {
         request = request.or(`board_status.eq.${status},and(board_status.is.null,status.eq.${status === "done" ? "completed" : "open"})`);
       } else request = request.eq("board_status", status);
@@ -43,7 +44,7 @@ export async function ProjectBoard({ project, query }: { project: Row<"projects"
     })),
     session.client.from("project_milestones").select("id,title,archived_at").eq("user_id", session.owner).eq("project_id", project.id)
       .order("position").order("id").limit(120),
-    editId ? tasks().eq("id", editId).maybeSingle() : null,
+    editId ? tasks.select("*").eq("user_id", session.owner).eq("project_id", project.id).eq("id", editId).maybeSingle() : null,
     editId || createIn ? session.client.from("tasks").select("id,title").eq("user_id", session.owner).eq("project_id", project.id)
       .order("title").order("id").limit(120) : null,
   ]);

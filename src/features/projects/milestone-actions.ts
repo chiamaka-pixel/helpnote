@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { projectSession } from "./project-data";
+import { activeProjectSession } from "./project-data";
 import { isProjectId, projectPriorities } from "./project-model";
 import { date, milestoneStatuses, option, position, text, type MilestoneFields } from "./workspace-model";
 import type { WorkspaceActionState } from "./workspace-form";
 
 export async function saveMilestone(project: string, id: string, version: string | null, _state: WorkspaceActionState, form: FormData) {
-  const session = await projectSession(true);
-  if (!session || !isProjectId(project) || !isProjectId(id)) return { error: "This milestone is unavailable." };
+  const session = await activeProjectSession(project);
+  if (!session || !isProjectId(id)) return { error: "This milestone is unavailable." };
   let values: Omit<MilestoneFields, "archived_at">;
   try {
     const status = option(milestoneStatuses, text(form, "status", 30, true));
@@ -38,8 +38,8 @@ export async function saveMilestone(project: string, id: string, version: string
 }
 
 export async function archiveMilestone(project: string, id: string, version: string, restore: boolean): Promise<WorkspaceActionState> {
-  const session = await projectSession(true);
-  if (!session || !isProjectId(project) || !isProjectId(id)) return { error: "This milestone is unavailable." };
+  const session = await activeProjectSession(project);
+  if (!session || !isProjectId(id)) return { error: "This milestone is unavailable." };
   const { data, error } = await session.client.from("project_milestones")
     .update({ archived_at: restore ? null : new Date().toISOString() }).eq("user_id", session.owner)
     .eq("project_id", project).eq("id", id).eq("updated_at", version).select("id").maybeSingle();

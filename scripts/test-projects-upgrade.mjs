@@ -52,6 +52,7 @@ try {
     sql(tests + "/projects_foundation.sql");
     for (const test of ["workspace_security.sql", "transcription_security.sql"]) sql(tests + "/" + test);
     console.log("v1 to 2.0A preservation, project constraints and RLS, and both legacy SQL suites passed.");
+    sql(fixture + "/snapshot-2a.sql");
     if (migrations.some((file) => file.startsWith("20261213000600_"))) {
       sql("supabase/migrations/20261213000600_project_milestones.sql");
       sql(tests + "/project_milestones.sql");
@@ -77,6 +78,13 @@ try {
       sql("supabase/migrations/20261213001000_project_commercial_resources.sql");
       sql(tests + "/project_resources.sql");
       console.log("2.0B.5 repositories, monetary estimates and typed resource isolation passed.");
+    }
+    if (migrations.some((file) => file.startsWith("20261213001100_"))) {
+      sql("supabase/migrations/20261213001100_project_workspace_integration.sql");
+      sql(tests + "/project_integration.sql");
+      sql(tests + "/workspace_security.sql");
+      sql(tests + "/transcription_security.sql");
+      console.log("2.0B.6 template and import idempotency, owner summary and final legacy regressions passed.");
     }
   }
   if (process.argv.includes("--hold")) {

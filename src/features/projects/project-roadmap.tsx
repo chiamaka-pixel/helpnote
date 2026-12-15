@@ -41,12 +41,17 @@ export async function ProjectRoadmap({ project, query }: { project: Row<"project
     editId ? base().eq("id", editId).maybeSingle() : null,
   ]);
   if (error || selected?.error || !data) return <ProjectLoadError title="Could not load the roadmap." />;
+  const shown = data.slice(0, workspacePageSize);
+  const linked = shown.length ? await session.client.from("tasks").select("id,title,milestone_id,status")
+    .eq("user_id", session.owner).eq("project_id", project.id).in("milestone_id", shown.map(({ id }) => id))
+    .order("position").order("id").limit(36) : null;
   const editing = selected?.data;
   const creating = query.new === "1" && !project.archived_at;
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Lagos" }).format(new Date());
   const notices: Record<string, string> = {
     "milestone-created": "Milestone created.", "milestone-saved": "Milestone saved.",
     "milestone-archived": "Milestone archived.", "milestone-restored": "Milestone restored.",
+    "template-applied": "Template applied. Review and edit the suggested milestones.",
   };
 
   return <>
@@ -70,8 +75,8 @@ export async function ProjectRoadmap({ project, query }: { project: Row<"project
     {editId && !editing && <p role="status">Milestone unavailable.</p>}
     <section className="ws-list-pane" aria-label="Milestones">
       {data.length === 0 ? <p className="ws-inline-hint">{archived ? "No archived milestones." : "No milestones in this view."}</p>
-        : <ul className="ws-rows">{data.slice(0, workspacePageSize).map((item) => <li key={item.id}>
-          <Link href={href({ milestone: item.id })}><span className="ws-project-index-text">
+        : <ul className={timeline ? "ws-rows hn-roadmap-timeline" : "ws-rows"}>{shown.map((item) => <li key={item.id}>
+          <Link href={href({ milestone: item.id })}>{timeline && <span className="hn-roadmap-date">{item.target_date ?? "Unscheduled"}</span>}<span className="ws-project-index-text">
             <strong>{item.title}</strong>
             <small>{[item.phase, milestoneStatuses[item.status], item.priority, item.start_date && `Starts ${item.start_date}`,
               item.target_date ? `Target ${item.target_date}` : "Unscheduled", item.completed_on && `Completed ${item.completed_on}`,
@@ -79,6 +84,11 @@ export async function ProjectRoadmap({ project, query }: { project: Row<"project
             ].filter(Boolean).join(" · ")}</small>
             {item.description && <small>{item.description}</small>}
           </span></Link>
+          {!!linked?.data?.some((task) => task.milestone_id === item.id) && <ul className="hn-roadmap-tasks">
+            {linked.data.filter((task) => task.milestone_id === item.id).map((task) => <li key={task.id}>
+              <Link href={projectHref(project.id, "kanban", { task: task.id })}>{task.title} · {task.status === "completed" ? "Done" : "Open"}</Link>
+            </li>)}
+          </ul>}
           <Link href={projectHref(project.id, "kanban", { filter_milestone: item.id })}>View linked tasks for {item.title}</Link>
         </li>)}</ul>}
     </section>

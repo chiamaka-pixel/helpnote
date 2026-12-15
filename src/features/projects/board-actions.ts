@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { projectSession } from "./project-data";
+import { activeProjectSession } from "./project-data";
 import { isProjectId, projectPriorities } from "./project-model";
 import { date, option, position, text } from "./workspace-model";
 import { boardStatuses } from "./board-model";
@@ -10,11 +10,8 @@ import type { Update } from "@/lib/supabase/database";
 import type { WorkspaceActionState } from "./workspace-form";
 
 export async function saveBoardTask(project: string, id: string, version: string | null, moveOnly: boolean, _state: WorkspaceActionState, form: FormData) {
-  const session = await projectSession(true);
-  if (!session || !isProjectId(project) || !isProjectId(id)) return { error: "This task is unavailable." };
-  const { data: active, error: projectError } = await session.client.from("projects").select("id")
-    .eq("id", project).eq("user_id", session.owner).is("archived_at", null).maybeSingle();
-  if (projectError || !active) return { error: "Only active projects can be edited here." };
+  const session = await activeProjectSession(project);
+  if (!session || !isProjectId(id)) return { error: "This task is unavailable or the project is archived." };
   let changes: Update<"tasks">;
   try {
     const board_status = option(boardStatuses, text(form, "board_status", 24, true));
@@ -46,6 +43,6 @@ export async function saveBoardTask(project: string, id: string, version: string
   if (response.error) return { error: "Could not save the task. Try again." };
   if (version !== null && !response.data) return { error: "The task changed. Reopen it before retrying." };
   revalidatePath(`/projects/${project}`);
-  revalidatePath("/tasks");
+  revalidatePath("/", "layout");
   redirect(`/projects/${project}?section=kanban&notice=task-saved`);
 }

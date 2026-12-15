@@ -3,19 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { entryTypes, githubRepository, safeProjectUrl, validEstimate, type EntryKind, type ProjectEntryFields } from "./entry-model";
-import { projectSession } from "./project-data";
+import { activeProjectSession } from "./project-data";
 import { isProjectId } from "./project-model";
 import { date, option, text } from "./workspace-model";
 import { projectHref, type ProjectSection } from "./workspace-navigation";
 import type { WorkspaceActionState } from "./workspace-form";
 
 async function entrySession(project: string, id: string) {
-  if (!isProjectId(project) || !isProjectId(id)) return null;
-  const session = await projectSession(true);
-  if (!session) return null;
-  const { data } = await session.client.from("projects").select("id")
-    .eq("id", project).eq("user_id", session.owner).is("archived_at", null).maybeSingle();
-  return data ? session : null;
+  return isProjectId(id) ? activeProjectSession(project) : null;
 }
 
 export async function saveEntry(project: string, id: string, kind: EntryKind, section: ProjectSection, version: string | null,
