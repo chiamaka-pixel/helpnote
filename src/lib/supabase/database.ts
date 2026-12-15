@@ -4,6 +4,7 @@ import type { LegacyStatus, ProjectFields, ProjectOption } from "@/features/proj
 import type { ThemePreference } from "@/lib/appearance";
 import type { MilestoneFields } from "@/features/projects/workspace-model";
 import type { TaskBoardFields } from "@/features/projects/board-model";
+import type { ProjectEntryFields } from "@/features/projects/entry-model";
 
 type Base = { id: string; user_id: string; created_at: string; updated_at: string };
 type Table<Columns, Required extends keyof Columns = never, ReadOnly extends keyof Columns = never> = {
@@ -30,6 +31,7 @@ export type Database = {
         status: LegacyStatus; archived_at: string | null; search_document: string;
       }, "title", "search_document">;
       project_milestones: Table<MilestoneFields, "project_id" | "title">;
+      project_entries: Table<ProjectEntryFields, "project_id" | "kind" | "title", "search_document">;
       recordings: Table<{
         title: string; storage_path: string; mime_type: string; bytes: number; duration_ms: number; status: Recording["status"];
         transcription_status: Recording["transcriptionStatus"]; transcription_lease_until: string | null;

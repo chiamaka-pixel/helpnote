@@ -63,6 +63,11 @@ try {
       sql(tests + "/workspace_security.sql");
       console.log("2.0B.2 board status compatibility, relationships, cycles and ordering passed.");
     }
+    if (migrations.some((file) => file.startsWith("20261213000800_"))) {
+      sql("supabase/migrations/20261213000800_project_documentation.sql");
+      sql(tests + "/project_entries.sql");
+      console.log("2.0B.3 documentation, note reuse and scoped requirement links passed.");
+    }
   }
   if (process.argv.includes("--hold")) {
     console.log("Synthetic PostgreSQL fixture ready on loopback port " + port + ".");

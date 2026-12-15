@@ -8,6 +8,7 @@ import { ProjectForm } from "@/features/projects/project-form";
 import { isProjectId, type ProjectParams } from "@/features/projects/project-model";
 import { ProjectRoadmap } from "@/features/projects/project-roadmap";
 import { ProjectBoard } from "@/features/projects/project-board";
+import { ProjectEntries } from "@/features/projects/project-entries";
 import { progressLabel } from "@/features/projects/workspace-model";
 import { WorkspaceNavigation } from "@/features/projects/workspace-navigation";
 import "@/features/projects/projects.css";
@@ -36,12 +37,17 @@ async function ProjectContent({ params, searchParams }: Props) {
     <WorkspaceNavigation project={id} section="kanban" />
     <ProjectBoard project={data} query={query} />
   </div>;
+  if (query.section === "research" || query.section === "requirements") return <div className="ws-page">
+    <WorkspaceNavigation project={id} section={query.section} />
+    <ProjectEntries project={data} query={query} section={query.section} kinds={[query.section === "research" ? "research" : "requirement"]} />
+  </div>;
   const progress = await session.client.rpc("project_milestone_progress", { p_project: id });
   const count = progress.data?.[0];
   return <>
     <div className="ws-page hn-project-nav-page"><WorkspaceNavigation project={id} section="overview" /></div>
     <ProjectDetail project={data} notice={typeof query.notice === "string" ? query.notice : ""}
       progress={count ? progressLabel(count.completed, count.total) : "Unavailable"} />
+    <div className="ws-page"><ProjectEntries project={data} query={query} section="overview" kinds={["overview"]} /></div>
   </>;
 }
 
