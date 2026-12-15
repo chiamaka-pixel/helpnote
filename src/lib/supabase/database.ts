@@ -3,6 +3,7 @@ import type { Recording, Task } from "@/components/workspace/model";
 import type { LegacyStatus, ProjectFields, ProjectOption } from "@/features/projects/project-model";
 import type { ThemePreference } from "@/lib/appearance";
 import type { MilestoneFields } from "@/features/projects/workspace-model";
+import type { TaskBoardFields } from "@/features/projects/board-model";
 
 type Base = { id: string; user_id: string; created_at: string; updated_at: string };
 type Table<Columns, Required extends keyof Columns = never, ReadOnly extends keyof Columns = never> = {
@@ -21,7 +22,7 @@ export type Database = {
         category_id: string | null; project_id: string | null; title: string; document: JSONContent | null;
         plain_text: string; pinned: boolean; revision: number; save_token: string | null;
       }, never, "revision">;
-      tasks: Table<{
+      tasks: Table<TaskBoardFields & {
         project_id: string | null; title: string; description: string; due_date: string | null;
         priority: Task["priority"]; status: "open" | "completed";
       }, "title">;

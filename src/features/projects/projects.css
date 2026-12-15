@@ -15,3 +15,6 @@
 .hn-project-navigation { margin-block-end: var(--space-3); }
 .hn-workspace-record { margin-block: var(--space-4); }
 .hn-workspace-record summary { cursor: pointer; padding-block: .6rem; }
+.hn-project-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4); }
+.hn-board-task { overflow-wrap: anywhere; padding-block-end: var(--space-3); }
+.hn-board-task details summary { cursor: pointer; padding-block: .45rem; }

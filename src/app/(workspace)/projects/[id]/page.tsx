@@ -7,6 +7,7 @@ import { ProjectLoadError } from "@/features/projects/project-error";
 import { ProjectForm } from "@/features/projects/project-form";
 import { isProjectId, type ProjectParams } from "@/features/projects/project-model";
 import { ProjectRoadmap } from "@/features/projects/project-roadmap";
+import { ProjectBoard } from "@/features/projects/project-board";
 import { progressLabel } from "@/features/projects/workspace-model";
 import { WorkspaceNavigation } from "@/features/projects/workspace-navigation";
 import "@/features/projects/projects.css";
@@ -30,6 +31,10 @@ async function ProjectContent({ params, searchParams }: Props) {
   if (query.section === "roadmap") return <div className="ws-page">
     <WorkspaceNavigation project={id} section="roadmap" />
     <ProjectRoadmap project={data} query={query} />
+  </div>;
+  if (query.section === "kanban") return <div className="ws-page">
+    <WorkspaceNavigation project={id} section="kanban" />
+    <ProjectBoard project={data} query={query} />
   </div>;
   const progress = await session.client.rpc("project_milestone_progress", { p_project: id });
   const count = progress.data?.[0];

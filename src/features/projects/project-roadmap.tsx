@@ -79,6 +79,7 @@ export async function ProjectRoadmap({ project, query }: { project: Row<"project
             ].filter(Boolean).join(" · ")}</small>
             {item.description && <small>{item.description}</small>}
           </span></Link>
+          <Link href={projectHref(project.id, "kanban", { filter_milestone: item.id })}>View linked tasks for {item.title}</Link>
         </li>)}</ul>}
     </section>
     <ProjectPager project={project.id} section="roadmap" page={page} more={data.length > workspacePageSize} params={params} />

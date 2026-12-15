@@ -57,6 +57,12 @@ try {
       sql(tests + "/project_milestones.sql");
       console.log("2.0B.1 milestone workflow, progress and owner isolation passed.");
     }
+    if (migrations.some((file) => file.startsWith("20261213000700_"))) {
+      sql("supabase/migrations/20261213000700_project_task_board.sql");
+      sql(tests + "/project_board.sql");
+      sql(tests + "/workspace_security.sql");
+      console.log("2.0B.2 board status compatibility, relationships, cycles and ordering passed.");
+    }
   }
   if (process.argv.includes("--hold")) {
     console.log("Synthetic PostgreSQL fixture ready on loopback port " + port + ".");
