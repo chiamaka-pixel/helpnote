@@ -1,5 +1,7 @@
 # GitHub repository audit and plan
 
+This is the planning-stage baseline. The [2.0C portfolio mapping](portfolio/REPOSITORY_MAPPING.md) records the later source review, confirmed links and unresolved candidates.
+
 Read-only review checked GitHub connector results and then the authenticated owner's repository list. The second view returned 21 owner repositories. The name screen produced 11 candidates, all with default branch `main` and none marked archived. Scope is repositories visible to the authorized owner credential and the named local project root. Alternate accounts, collaborators' repositories and unsynced work may contain additional matches. Local root had HelpNote and excluded ABYSS.
 
 | Repository or group | Observed metadata | Mapping decision |

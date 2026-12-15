@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+const legacyTitles = {
+  P09: "CareBridge — Healthcare Referral Management System",
+  P10: "StockSure — Pharmacy Inventory Management System",
+};
+
+const normalize = (value) => value.trim().toLowerCase();
+
 export function inventoryFromMarkdown(markdown) {
   const records = [...markdown.matchAll(/^\| (P\d\d) \| (.*?) \|/gm)].map((match) => ({ inventory_key: match[1], title: match[2] }));
   if (records.length !== 25 || new Set(records.map(({ inventory_key }) => inventory_key)).size !== 25 ||
@@ -13,25 +20,76 @@ export function makeInventoryPlan(inventory, snapshot) {
       typeof row.id !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(row.id))) {
     throw new Error("Provide a JSON array of existing project IDs, titles and optional inventory keys.");
   }
-  const normalize = (title) => title.trim().toLowerCase();
+  if (new Set(snapshot.map(({ id }) => id.toLowerCase())).size !== snapshot.length) {
+    throw new Error("The snapshot must contain each project ID only once.");
+  }
   return inventory.map(({ inventory_key, title }) => {
     const base = { inventory_key, title };
-    const keyed = snapshot.filter((row) => row.inventory_key === inventory_key);
-    if (keyed.length === 1) return { ...base, action: "skip", id: keyed[0].id, reason: "Already claimed; retain current title and metadata." };
-    const matches = snapshot.filter((row) => normalize(row.title) === normalize(title));
-    if (keyed.length > 1 || matches.length > 1 || matches.some((row) => row.inventory_key)) {
-      return { ...base, action: "conflict", candidates: [...new Set([...keyed, ...matches].map((row) => row.id))] };
+    const previousTitle = normalize(legacyTitles[inventory_key] ?? title);
+    const candidates = snapshot.filter((row) => row.inventory_key === inventory_key ||
+      [normalize(title), previousTitle].includes(normalize(row.title)));
+
+    if (candidates.length > 1) {
+      return { ...base, action: "conflict", candidates: candidates.map(({ id }) => id), reason: "Multiple matching keys or titles." };
     }
-    if (matches.length === 1) return { ...base, action: "link", id: matches[0].id, reason: "Proposed key update only; requires explicit approval." };
+    const match = candidates[0];
+    if (match?.inventory_key === inventory_key) return { ...base, action: "skip", id: match.id, reason: "Already claimed. Retain current title and metadata." };
+    if (match?.inventory_key) return { ...base, action: "conflict", candidates: [match.id], reason: "This title is claimed by another key." };
+    if (match && normalize(match.title) !== normalize(title)) {
+      return { ...base, action: "conflict", candidates: [match.id], reason: "Earlier approved title. Confirm identity before linking and preserve the stored title." };
+    }
+    if (match) return { ...base, action: "link", id: match.id, reason: "Proposed key update only. Requires explicit approval." };
     return { ...base, action: "create", reason: "Original title only. Unverified fields remain unset." };
   });
 }
 
+export function makePortfolioPlan(inventory, snapshot, manifest) {
+  const plan = makeInventoryPlan(inventory, snapshot);
+  if (manifest.length !== inventory.length || plan.some(({ inventory_key }, index) => manifest[index]?.inventory_key !== inventory_key)) {
+    throw new Error("The portfolio manifest must use the approved key order.");
+  }
+  const byId = new Map(snapshot.map((row) => [row.id, row]));
+  return plan.map((row, index) => {
+    const { metadata, documentation, repositories, milestones, status_evidence, decisions } = manifest[index];
+    const existing = byId.get(row.id);
+    const fields = Object.fromEntries(["project_type", "industry"].map((field) => {
+      const proposed = metadata[field];
+      const observed = existing?.[field];
+      let comparison = "not_observed";
+      if (observed === null || typeof observed === "string" && !observed.trim()) comparison = "empty";
+      if (typeof observed === "string" && observed.trim()) {
+        comparison = normalize(observed) === normalize(proposed) ? "matches" : "preserve_existing";
+      }
+      return [field, { proposed, comparison }];
+    }));
+    return {
+      ...row,
+      proposals: {
+        approval_required: true,
+        metadata: fields,
+        description: typeof existing?.description_present === "boolean"
+          ? existing.description_present ? "preserve_existing" : "empty"
+          : "not_observed",
+        documentation,
+        repositories,
+        milestones,
+        status_evidence,
+      },
+      decisions: row.action === "conflict" ? ["Resolve the matching conflict before importing.", ...decisions] : decisions,
+    };
+  });
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url).toLowerCase() === process.argv[1].toLowerCase()) {
-  const input = process.argv[2];
-  if (!input || process.argv.length !== 3) throw new Error("Usage: node scripts/project-inventory-plan.mjs OWNER_SNAPSHOT.json");
+  const [, , input, option, ...extra] = process.argv;
+  if (!input || (option && option !== "--portfolio") || extra.length) {
+    throw new Error("Usage: node scripts/project-inventory-plan.mjs OWNER_SNAPSHOT.json [--portfolio]");
+  }
   const catalog = inventoryFromMarkdown(readFileSync(new URL("../docs/v2/PROJECT_INVENTORY.md", import.meta.url), "utf8"));
-  const rows = makeInventoryPlan(catalog, JSON.parse(readFileSync(input, "utf8")));
+  const snapshot = JSON.parse(readFileSync(input, "utf8").replace(/^\uFEFF/, ""));
+  const rows = option === "--portfolio"
+    ? makePortfolioPlan(catalog, snapshot, JSON.parse(readFileSync(new URL("../docs/v2/portfolio/IMPORT_MANIFEST.json", import.meta.url), "utf8")))
+    : makeInventoryPlan(catalog, snapshot);
   const counts = Object.fromEntries(["create","link","skip","conflict"].map((action) => [action, rows.filter((row) => row.action === action).length]));
   console.log(JSON.stringify({ mode: "dry-run", counts, rows }, null, 2));
 }
