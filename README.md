@@ -2,6 +2,8 @@
 
 HelpNote is a private, single-owner workspace for rich-text notes, checklists, tasks, projects, voice recordings, transcripts and document scanning. Global search covers saved workspace content. Next.js and React provide the workspace, Supabase handles authentication, PostgreSQL and private audio storage, Groq provides optional transcription, and Tesseract.js and PDF.js process documents in the browser.
 
+The canonical deployment is [helpnote.vercel.app](https://helpnote.vercel.app). Workspace access requires the provisioned owner account.
+
 ## Local development
 
 Use Node.js 24 and npm 11. The workspace uses Next.js 16.5.1, React 19.3.1, TypeScript in strict mode and Tailwind CSS 4.3.3 through Turbopack.
@@ -107,6 +109,7 @@ Saved transcripts appear in global search and can be edited, copied, downloaded,
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Production readiness and release checklist](docs/PRODUCTION_READINESS.md)
+- [Portfolio description and feature summary](docs/PORTFOLIO.md)
 
 ## Document Scanner
 
@@ -119,9 +122,9 @@ Document files and PDF passwords stay in the browser. Only the text you explicit
 ## Deploy to Vercel
 
 1. Confirm the repository and intended use qualify for Vercel Hobby if using the free plan. Import the private repository as a Next.js project with the repository root selected. The project pins Node.js 24. Use `npm ci` to install and `npm run build` to build, including OCR asset preparation. Keep Fluid compute enabled for the transcription function. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Node.js runtimes](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to each intended environment. Add the server-only `GROQ_API_KEY` from the Free plan project if AI transcription is needed. The default provider and model are `groq` and `whisper-large-v3-turbo`. Confirm that previews use an isolated project if other reviewers need data access.
-3. Verify the four existing migrations on the intended Supabase project. Keep registration disabled, confirm the owner’s application metadata, and keep `voice-recordings` private. Set the Supabase Auth Site URL to the canonical HTTPS origin and allow the exact `https://YOUR_HOST/auth/recover` redirect. Add individual preview callback URLs only when needed. Configure production SMTP and test receipt from the owner’s mailbox. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) · [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
-4. After release approval, use a private preview and run the [release smoke checks](docs/PRODUCTION_READINESS.md) before promoting the release.
+2. Scope the environment variables in the table above to both Production and Preview. Use the Supabase project origin without an API path and the publishable key from the same project. Keep the Groq key server-only and sensitive. Use an isolated Supabase project for previews that need reviewer data access.
+3. Verify the four existing migrations, closed registration, owner metadata and private `voice-recordings` bucket. Under **Supabase → Authentication → URL Configuration**, set **Site URL** to `https://helpnote.vercel.app` and add `https://helpnote.vercel.app/auth/recover` under **Redirect URLs**. Add exact preview callback URLs only when needed. Configure SMTP and test delivery from the owner's mailbox. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) · [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
+4. Keep `main` as the Vercel production branch. Test an approved private preview before merging. After the merge, verify that Vercel associates the production deployment with the new `main` commit and run the [release smoke checks](docs/PRODUCTION_READINESS.md) before tagging the release.
 
 ### Troubleshooting and limits
 
