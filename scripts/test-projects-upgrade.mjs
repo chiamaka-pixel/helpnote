@@ -73,6 +73,11 @@ try {
       sql(tests + "/project_engineering.sql");
       console.log("2.0B.4 engineering decisions, issue status, journal and restricted activity passed.");
     }
+    if (migrations.some((file) => file.startsWith("20261213001000_"))) {
+      sql("supabase/migrations/20261213001000_project_commercial_resources.sql");
+      sql(tests + "/project_resources.sql");
+      console.log("2.0B.5 repositories, monetary estimates and typed resource isolation passed.");
+    }
   }
   if (process.argv.includes("--hold")) {
     console.log("Synthetic PostgreSQL fixture ready on loopback port " + port + ".");

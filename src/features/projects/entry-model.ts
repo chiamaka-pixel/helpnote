@@ -70,11 +70,42 @@ export const entryTypes = {
     { name: "recorded_on", label: "Journal date", type: "date", required: true },
     ...longFields({ challenges: "Current challenges", solutions: "Solutions", lessons: "Lessons learned", decisions: "Decisions", next: "Next actions" }),
   ] }),
+  commercial: entryType({ label: "Commercial plan", body: "Business model", fields: [
+    ...longFields({ positioning: "Product positioning", market: "Target market", segments: "Potential customer segments",
+      pricing: "Pricing proposal", licensing: "Licensing options", branding: "Branding research", trademark: "Trademark research",
+      launch: "Launch strategy", sales: "Sales strategy", maintenance: "Maintenance strategy", support: "Customer support requirements" }),
+    { name: "development_cost", label: "Estimated development cost", max: 13 },
+    { name: "operating_cost", label: "Estimated operating cost", max: 13 },
+    { name: "currency", label: "Currency (three-letter code)", max: 3 },
+  ] }),
+  repository: entryType({ label: "Repository", body: "Repository description", fields: [
+    { name: "url", label: "GitHub repository URL", type: "url", required: true, max: 1500 },
+    { name: "default_branch", label: "Default branch", max: 160 },
+    { name: "visibility", label: "Visibility", options: { private: "Private", public: "Public", internal: "Internal", unknown: "Unknown" } },
+    { name: "verification", label: "Verification", options: { unverified: "Unverified", verified: "Manually verified" } },
+    { name: "verified_on", label: "Last verified", type: "date" },
+  ] }),
+  deployment: entryType({ label: "Deployment", body: "Deployment notes", fields: [
+    { name: "url", label: "Deployment URL", type: "url", required: true, max: 1500 },
+    { name: "environment", label: "Environment", options: { production: "Production", preview: "Preview", staging: "Staging", development: "Development", other: "Other" } },
+    { name: "provider", label: "Hosting provider", max: 120 },
+    { name: "status", label: "Reported status", options: { unknown: "Unknown", planned: "Planned", deployed: "Deployed", inactive: "Inactive", failed: "Failed" } },
+    { name: "release", label: "Version or release", max: 160 },
+    { name: "recorded_on", label: "Deployment date", type: "date" },
+  ] }),
+  resource: entryType({ label: "Resource", body: "Resource notes", fields: [
+    { name: "type", label: "Resource type", required: true, options: {
+      note: "Note", task: "Task", recording: "Recording", transcript: "Transcript", ocr: "OCR-extracted note",
+      research: "Research document", technical: "Technical document", design: "Design reference", external: "External URL",
+    } },
+    { name: "url", label: "External URL", type: "url", max: 1500 },
+  ] }),
 } satisfies Record<string, EntryType>;
 export type EntryKind = keyof typeof entryTypes;
 export type ProjectEntryFields = {
   project_id: string; kind: EntryKind; title: string; body: string; details: Record<string, string>;
   note_id: string | null; task_id: string | null; milestone_id: string | null; requirement_id: string | null;
+  recording_id: string | null; transcript_id: string | null;
   archived_at: string | null; search_document: string;
 };
 
@@ -85,4 +116,18 @@ export function safeProjectUrl(value: string) {
   } catch {
     return null;
   }
+}
+
+export function githubRepository(value: string) {
+  const url = safeProjectUrl(value);
+  if (!url || url.origin !== "https://github.com" || url.search || url.hash) return null;
+  const match = /^\/([a-z0-9-]+)\/([a-z0-9._-]+)\/?$/i.exec(url.pathname);
+  if (!match) return null;
+  const name = match[2].replace(/\.git$/i, "");
+  if (!name || name === "." || name === "..") return null;
+  return { url: `https://github.com/${match[1]}/${name}`, owner: match[1] };
+}
+
+export function validEstimate(amount: string) {
+  return /^\d{1,10}(?:\.\d{1,2})?$/.test(amount);
 }

@@ -19,6 +19,7 @@ export const metadata = { title: "Project · HelpNote" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<ProjectParams> };
 const entrySections = {
   research: ["research"], requirements: ["requirement"], engineering: ["engineering", "decision"], issues: ["issue"], journal: ["journal"],
+  commercial: ["commercial"], resources: ["repository", "deployment", "resource"],
 } satisfies Record<string, EntryKind[]>;
 
 async function ProjectContent({ params, searchParams }: Props) {
