@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/react";
 import type { Recording, Task } from "@/components/workspace/model";
 import type { LegacyStatus, ProjectFields, ProjectOption } from "@/features/projects/project-model";
 import type { ThemePreference } from "@/lib/appearance";
+import type { MilestoneFields } from "@/features/projects/workspace-model";
 
 type Base = { id: string; user_id: string; created_at: string; updated_at: string };
 type Table<Columns, Required extends keyof Columns = never, ReadOnly extends keyof Columns = never> = {
@@ -27,6 +28,7 @@ export type Database = {
       projects: Table<ProjectFields & {
         status: LegacyStatus; archived_at: string | null; search_document: string;
       }, "title", "search_document">;
+      project_milestones: Table<MilestoneFields, "project_id" | "title">;
       recordings: Table<{
         title: string; storage_path: string; mime_type: string; bytes: number; duration_ms: number; status: Recording["status"];
         transcription_status: Recording["transcriptionStatus"]; transcription_lease_until: string | null;
@@ -37,6 +39,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      project_milestone_progress: { Args: { p_project: string }; Returns: { completed: number; total: number }[] };
       search_workspace_projects: {
         Args: { p_query: string };
         Returns: (ProjectOption & Pick<ProjectFields, "working_name" | "industry">)[];

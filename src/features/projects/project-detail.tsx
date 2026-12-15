@@ -7,7 +7,7 @@ import { ProjectRelationships } from "./project-relationships";
 
 const notices: Record<string, string> = { created: "Project created.", saved: "Project saved.", archived: "Project archived.", restored: "Project restored." };
 
-export function ProjectDetail({ project, notice }: { project: Row<"projects">; notice: string }) {
+export function ProjectDetail({ project, notice, progress }: { project: Row<"projects">; notice: string; progress: string }) {
   const archived = Boolean(project.archived_at);
   const facts = [
     ["Project type", project.project_type ? projectTypes[project.project_type] : "Not set"],
@@ -19,7 +19,7 @@ export function ProjectDetail({ project, notice }: { project: Row<"projects">; n
     ["Target date", project.target_date ?? "Not set"],
     ["Created", project.created_at.slice(0, 10)],
     ["Last updated", project.updated_at.slice(0, 10)],
-    ["Progress", "Not measured"],
+    ["Progress", progress],
   ];
   return <div className="ws-page">
     <Link className="hn-button" data-variant="ghost" href={archived ? "/projects?view=archived" : "/projects"}>Back to projects</Link>

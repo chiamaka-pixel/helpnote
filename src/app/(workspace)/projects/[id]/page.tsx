@@ -6,6 +6,9 @@ import { ProjectDetail } from "@/features/projects/project-detail";
 import { ProjectLoadError } from "@/features/projects/project-error";
 import { ProjectForm } from "@/features/projects/project-form";
 import { isProjectId, type ProjectParams } from "@/features/projects/project-model";
+import { ProjectRoadmap } from "@/features/projects/project-roadmap";
+import { progressLabel } from "@/features/projects/workspace-model";
+import { WorkspaceNavigation } from "@/features/projects/workspace-navigation";
 import "@/features/projects/projects.css";
 
 export const metadata = { title: "Project · HelpNote" };
@@ -24,7 +27,17 @@ async function ProjectContent({ params, searchParams }: Props) {
     <PageIntro title="Edit project" description={data.title} />
     <ProjectForm id={id} version={data.updated_at} project={data} />
   </div>;
-  return <ProjectDetail project={data} notice={typeof query.notice === "string" ? query.notice : ""} />;
+  if (query.section === "roadmap") return <div className="ws-page">
+    <WorkspaceNavigation project={id} section="roadmap" />
+    <ProjectRoadmap project={data} query={query} />
+  </div>;
+  const progress = await session.client.rpc("project_milestone_progress", { p_project: id });
+  const count = progress.data?.[0];
+  return <>
+    <div className="ws-page hn-project-nav-page"><WorkspaceNavigation project={id} section="overview" /></div>
+    <ProjectDetail project={data} notice={typeof query.notice === "string" ? query.notice : ""}
+      progress={count ? progressLabel(count.completed, count.total) : "Unavailable"} />
+  </>;
 }
 
 export default function ProjectPage(props: Props) {

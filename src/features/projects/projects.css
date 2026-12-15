@@ -11,3 +11,7 @@
 .hn-project-facts dd { overflow-wrap: anywhere; margin: .2rem 0 0; }
 .hn-project-task { display: flex; gap: .35rem; align-items: center; }
 .hn-project-task > a { flex: 1; min-inline-size: 0; }
+.hn-project-nav-page { padding-block-end: 0; }
+.hn-project-navigation { margin-block-end: var(--space-3); }
+.hn-workspace-record { margin-block: var(--space-4); }
+.hn-workspace-record summary { cursor: pointer; padding-block: .6rem; }

@@ -52,6 +52,11 @@ try {
     sql(tests + "/projects_foundation.sql");
     for (const test of ["workspace_security.sql", "transcription_security.sql"]) sql(tests + "/" + test);
     console.log("v1 to 2.0A preservation, project constraints and RLS, and both legacy SQL suites passed.");
+    if (migrations.some((file) => file.startsWith("20261213000600_"))) {
+      sql("supabase/migrations/20261213000600_project_milestones.sql");
+      sql(tests + "/project_milestones.sql");
+      console.log("2.0B.1 milestone workflow, progress and owner isolation passed.");
+    }
   }
   if (process.argv.includes("--hold")) {
     console.log("Synthetic PostgreSQL fixture ready on loopback port " + port + ".");
