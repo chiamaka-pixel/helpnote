@@ -3,7 +3,9 @@ import { execFileSync } from "node:child_process";
 const owner = '53626148-a782-423b-bc99-94834e315125';
 const tables = new Set(['projects','project_milestones','tasks','project_entries','project_activity','project_template_applications',
   'notes','categories','user_settings','capture_items','calendar_entries','calendar_task_reminders','calendar_task_acknowledgments',
-  'work_shifts','organizations','professional_contacts','contact_affiliations','personal_habits','personal_habit_days','personal_goals','finance_entries']);
+  'work_shifts','organizations','professional_contacts','contact_affiliations','personal_habits','personal_habit_days','personal_goals','finance_entries',
+  'task_recurrence_rules','shift_rotation_rules',
+  'task_recurrence_exceptions','shift_rotation_exceptions']);
 const fixtureTables = new Set(['recordings','transcripts']);
 const rpcNames = new Set(['search_workspace_projects','project_milestone_progress','project_workspace_summary','apply_project_template',
   'process_capture_item','pending_calendar_task_reminders','finance_month_totals']);
@@ -11,6 +13,8 @@ const defaultConflict = {
   calendar_task_reminders: ['user_id','task_id'],
   calendar_task_acknowledgments: ['user_id','task_id','due_date'],
   contact_affiliations: ['user_id','contact_id','organization_id'],
+  task_recurrence_exceptions: ['user_id','rule_id','occurrence_on'],
+  shift_rotation_exceptions: ['user_id','rule_id','occurrence_at'],
 };
 const literal = value => value === null ? 'null' : "'" + (typeof value === 'object' ? JSON.stringify(value) : String(value)).replaceAll("'", "''") + "'";
 function columnLiteral(key, value) {
@@ -57,7 +61,7 @@ async function route(req, res, url, request, json) {
   const params = url.searchParams;
   const where = [];
   for (const [key,value] of params) {
-    if (['select','order','on_conflict','offset','limit'].includes(key)) continue;
+    if (['select','order','on_conflict','offset','limit','columns'].includes(key)) continue;
     if (key === 'or') {
       const match = /^\(board_status\.eq\.(backlog|done),and\(board_status\.is\.null,status\.eq\.(open|completed)\)\)$/.exec(value);
       if (!match) throw Error('Unsupported fixture OR');
@@ -99,11 +103,34 @@ async function route(req, res, url, request, json) {
     if (!where.length) throw Error('Missing row filter');
     sql = 'delete from '+relation+filter;
   } else {
-    const body = Object.entries(await request().json());
+    const input = await request().json();
+    const body = Object.entries(Array.isArray(input) ? input[0] ?? {} : input);
+
     if (req.method === 'POST') {
       const preference = req.headers.prefer ?? '';
-      sql = 'insert into '+relation+' ('+body.map(([key])=>identifier(key)).join(',')+') values ('+
-        body.map(([key,value])=>columnLiteral(key,value)).join(',')+')';
+      const records = Array.isArray(input) ? input : [input];
+
+      if (!records.length || records.length > 1000) {
+        throw Error('Invalid fixture batch size');
+      }
+
+      const columns = body.map(([key]) => key);
+
+      if (!columns.length || !records.every(record =>
+        record && typeof record === 'object' &&
+        !Array.isArray(record) &&
+        Object.keys(record).length === columns.length &&
+        columns.every(key => Object.hasOwn(record, key))
+      )) {
+        throw Error('Invalid fixture batch columns');
+      }
+
+      const values = records.map(record =>
+        '(' + columns.map(key => columnLiteral(key, record[key])).join(',') + ')'
+      );
+
+      sql = 'insert into '+relation+' ('+
+        columns.map(identifier).join(',')+') values '+values.join(',');
       if (preference.includes('resolution=')) {
         const conflict = params.get('on_conflict')?.split(',') ?? defaultConflict[table] ?? ['id'];
         const changes = body.filter(([key])=>!conflict.includes(key)).map(([key])=>identifier(key)+'=excluded.'+identifier(key));

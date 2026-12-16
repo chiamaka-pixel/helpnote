@@ -25,6 +25,7 @@ const workspaces: Record<WorkspaceKey, Destination & { groups: NavigationGroup[]
         { href: "/calendar", label: "Calendar", icon: CalendarDays },
         { href: "/tasks", label: "Tasks", icon: CheckSquare },
         { href: "/shifts", label: "Work schedules", icon: Clock },
+        { href: "/recurring", label: "Recurring schedules", icon: Clock },
         { href: "/habits", label: "Habits", icon: CheckSquare },
         { href: "/goals", label: "Goals", icon: Target },
       ] },

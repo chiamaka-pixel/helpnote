@@ -1,0 +1,114 @@
+.recurrence-page {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.recurrence-summary,
+.recurrence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-block: 18px;
+}
+
+.recurrence-stat,
+.recurrence-panel,
+.recurrence-generate {
+  padding: 22px;
+  min-width: 0;
+}
+
+.recurrence-stat {
+  display: grid;
+  gap: 10px;
+}
+
+.recurrence-stat svg {
+  color: #a78bfa;
+}
+
+.recurrence-stat span,
+.recurrence-muted,
+.recurrence-list span,
+.recurrence-list small {
+  opacity: .75;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.recurrence-stat strong {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.recurrence-page h2,
+.recurrence-page legend {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.recurrence-wide {
+  grid-column: 1 / -1;
+}
+
+.recurrence-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recurrence-page select,
+.recurrence-page textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.recurrence-page textarea {
+  resize: vertical;
+}
+
+.recurrence-page select option {
+  color: CanvasText;
+  background: Canvas;
+}
+
+.recurrence-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.recurrence-list li {
+  display: grid;
+  gap: 5px;
+  padding: 15px;
+  border: 1px solid rgba(167, 139, 250, .18);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+  .recurrence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .recurrence-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recurrence-stat,
+  .recurrence-panel,
+  .recurrence-generate {
+    padding: 16px;
+  }
+}
