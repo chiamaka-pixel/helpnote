@@ -296,3 +296,61 @@ export async function generateRecurringOccurrences(
     };
   }
 }
+
+export async function setRecurrencePaused(
+  kind: "task" | "shift",
+  id: string,
+  paused: boolean,
+  _previous: RecurrenceState,
+  form: FormData,
+): Promise<RecurrenceState> {
+  void _previous;
+  void form;
+
+  const session = await calendarSession(true);
+
+  if (!session) {
+    return { error: "Your session has expired." };
+  }
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { error: "Invalid recurrence rule." };
+  }
+
+  if (kind !== "task" && kind !== "shift") {
+    return { error: "Invalid schedule type." };
+  }
+
+  const values = {
+    archived_at: paused ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { client, owner } = session;
+
+  const response = kind === "task"
+    ? await client.from("task_recurrence_rules")
+        .update(values)
+        .eq("id", id)
+        .eq("user_id", owner)
+        .select("id")
+        .maybeSingle()
+    : await client.from("shift_rotation_rules")
+        .update(values)
+        .eq("id", id)
+        .eq("user_id", owner)
+        .select("id")
+        .maybeSingle();
+
+  if (response.error || !response.data) {
+    return { error: "Could not update this schedule." };
+  }
+
+  refreshSchedules();
+
+  return {
+    message: paused
+      ? "Schedule paused. Existing occurrences were preserved."
+      : "Schedule resumed. Generate occurrences when ready.",
+  };
+}

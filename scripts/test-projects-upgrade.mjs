@@ -98,6 +98,7 @@ try {
       ["20261213001700_personal_notes.sql", "personal_notes.sql"],
       ["20261213001800_finance_ledger.sql", "finance_ledger.sql"],
       ["20261213001900_recurrence.sql", "recurrence.sql"],
+      ["20261213002000_recurrence_management.sql", "recurrence_management.sql"],
     ];
     for (const [migration, suite] of workspaceSuites) {
       if (!migrations.includes(migration)) continue;

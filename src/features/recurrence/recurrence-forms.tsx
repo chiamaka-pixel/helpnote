@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { FormLabel, TextInput } from "@/components/ui/fields";
 import {
+  setRecurrencePaused,
   createRecurringTask,
   createShiftRotation,
   generateRecurringOccurrences,
@@ -175,4 +176,32 @@ export function GenerateOccurrencesForm() {
     <Feedback state={state} />
     <Button type="submit" loading={pending}>Generate next 30 days</Button>
   </form>;
+}
+
+export function RecurrenceStatusForm({
+  id,
+  kind,
+  paused,
+}: {
+  id: string;
+  kind: "task" | "shift";
+  paused: boolean;
+}) {
+  const [state, action, pending] = useActionState(
+    setRecurrencePaused.bind(null, kind, id, !paused),
+    {},
+  );
+
+  return (
+    <form action={action} className="ws-form">
+      <Feedback state={state} />
+      <Button
+        type="submit"
+        variant="outline"
+        loading={pending}
+      >
+        {paused ? "Resume schedule" : "Pause schedule"}
+      </Button>
+    </form>
+  );
 }

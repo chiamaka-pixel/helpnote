@@ -13,6 +13,7 @@ import {
   RecurringTaskForm,
   RotationForm,
   GenerateOccurrencesForm,
+  RecurrenceStatusForm,
 } from "@/features/recurrence/recurrence-forms";
 import "@/features/recurrence/recurrence.css";
 
@@ -31,11 +32,11 @@ async function RecurringContent() {
     calendarTimeZone(session),
     client.from("task_recurrence_rules")
       .select("*").eq("user_id", owner)
-      .is("archived_at", null)
+
       .order("created_at", { ascending: false }).limit(101),
     client.from("shift_rotation_rules")
       .select("*").eq("user_id", owner)
-      .is("archived_at", null)
+
       .order("created_at", { ascending: false }).limit(101),
   ]);
 
@@ -63,13 +64,13 @@ async function RecurringContent() {
       <section className="ws-surface recurrence-stat">
         <Repeat size={20} />
         <span>Active task rules</span>
-        <strong>{tasks.data.length > 100 ? "100+" : tasks.data.length}</strong>
+        <strong>{tasks.data.filter(rule => !rule.archived_at).length}</strong>
       </section>
 
       <section className="ws-surface recurrence-stat">
         <Clock size={20} />
         <span>Active work rotations</span>
-        <strong>{rotations.data.length > 100 ? "100+" : rotations.data.length}</strong>
+        <strong>{rotations.data.filter(rule => !rule.archived_at).length}</strong>
       </section>
     </div>
 
@@ -110,6 +111,13 @@ async function RecurringContent() {
                 Starts {rule.starts_on}
                 {rule.ends_on ? ` | Ends ${rule.ends_on}` : ""}
               </small>
+              <small>{rule.archived_at ? "Paused" : "Active"}</small>
+              <RecurrenceStatusForm
+                key={String(rule.archived_at)}
+                id={rule.id}
+                kind="task"
+                paused={Boolean(rule.archived_at)}
+              />
             </li>
           )}
         </ul>
@@ -135,6 +143,13 @@ async function RecurringContent() {
                   timeZone: rule.time_zone,
                 })} | {rule.time_zone}
               </small>
+              <small>{rule.archived_at ? "Paused" : "Active"}</small>
+              <RecurrenceStatusForm
+                key={String(rule.archived_at)}
+                id={rule.id}
+                kind="shift"
+                paused={Boolean(rule.archived_at)}
+              />
             </li>
           )}
         </ul>
