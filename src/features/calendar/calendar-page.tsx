@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { Bell, CalendarDays } from "lucide-react";
+import { Bell } from "lucide-react";
 import { Badge, Alert } from "@/components/ui/feedback";
 import { FormLabel, TextInput } from "@/components/ui/fields";
 import { Button } from "@/components/ui/button";
@@ -10,17 +10,25 @@ import { acknowledgeTaskReminder, removeCalendarEntry, saveCalendarEntry, setTas
 import { CalendarControl, CalendarRefresh, CreateCalendarEntry } from "./calendar-controls";
 import { addCalendarDays, agendaDays, calendarHref, calendarLabel, shiftFormValue, shiftHref } from "./calendar-model";
 import type { CalendarData } from "./calendar-data";
+import type { CalendarMonthData } from "./month-data";
+import { CalendarMonth } from "./calendar-month";
 
 const entryFields: FormField[] = [
   { name: "title", label: "Entry title", required: true, max: 180 },
   { name: "event_date", label: "Date", type: "date", required: true },
 ];
 
-export function CalendarPage({ data, saved, adding }: { data: CalendarData; saved: boolean; adding: boolean }) {
+export function CalendarPage({ data, month, saved, adding }: {
+  data: CalendarData;
+  month: CalendarMonthData | null;
+  saved: boolean;
+  adding: boolean;
+}) {
   const { start, end, today, zone, entries, tasks, reminders, shifts, agendaLimited, remindersLimited, enabledTaskIds } = data;
   const earlier = addCalendarDays(start, -agendaDays);
   const later = addCalendarDays(start, agendaDays);
   const days = Array.from(new Set([
+    start,
     ...tasks.flatMap((task) => task.due_date ? [task.due_date] : []),
     ...entries.map(({ event_date }) => event_date),
     ...Array.from({ length: agendaDays }, (_, index) => addCalendarDays(start, index))
@@ -28,8 +36,9 @@ export function CalendarPage({ data, saved, adding }: { data: CalendarData; save
   ])).sort();
   return <div className="ws-page hn-calendar">
     <CalendarRefresh />
-    <PageIntro title="Calendar" description="Plan the week around task deadlines, all-day entries and work shifts." />
+    <PageIntro title="Calendar" description="Plan your month, manage deadlines and organize your work schedule." />
     {saved && <Alert tone="success" title="Calendar entry saved." />}
+    <CalendarMonth selected={start} today={today} data={month} />
     <section id="reminders" className="ws-surface hn-calendar-section" aria-labelledby="calendar-reminders">
       <div className="ws-section-heading"><h2 id="calendar-reminders">Reminders</h2></div>
       {reminders.length ? <ul className="hn-calendar-list">
@@ -45,8 +54,8 @@ export function CalendarPage({ data, saved, adding }: { data: CalendarData; save
       </ul> : <WorkspaceEmpty icon={Bell} title="No reminders due">Turn on a reminder beside an open task in the agenda.</WorkspaceEmpty>}
       {remindersLimited && <p className="hn-calendar-note">Acknowledge a due reminder to reveal the next one.</p>}
     </section>
-    <section className="ws-surface hn-calendar-section" aria-labelledby="calendar-agenda">
-      <div className="ws-section-heading"><h2 id="calendar-agenda">Agenda</h2></div>
+    <section id="agenda" className="ws-surface hn-calendar-section" aria-labelledby="calendar-agenda">
+      <div className="ws-section-heading"><h2 id="calendar-agenda">Agenda starting {calendarLabel(start)}</h2></div>
       <nav className="ws-inline-actions hn-calendar-nav" aria-label="Agenda dates">
         {earlier && <Link href={calendarHref(earlier)} className="hn-button" data-variant="outline">Previous week</Link>}
         <Link href="/calendar" className="hn-button" data-variant="outline">Today</Link>
@@ -69,6 +78,10 @@ export function CalendarPage({ data, saved, adding }: { data: CalendarData; save
       </Alert>}
       {days.map((day) => <section className="hn-calendar-day" key={day}>
         <h3><time dateTime={day}>{calendarLabel(day)}</time></h3>
+        {!tasks.some((task) => task.due_date === day) &&
+          !entries.some((entry) => entry.event_date === day) &&
+          !shifts?.some((shift) => shift.starts_on <= day && day <= shift.ends_on) &&
+          <p className="hn-calendar-note">Nothing scheduled for this date.</p>}
         <ul className="hn-calendar-list">
           {tasks.filter(({ due_date }) => due_date === day).map((task) => {
             const enabled = enabledTaskIds.has(task.id);
@@ -100,7 +113,7 @@ export function CalendarPage({ data, saved, adding }: { data: CalendarData; save
           </li>)}
         </ul>
       </section>)}
-      {!days.length && <WorkspaceEmpty icon={CalendarDays} title="Nothing scheduled">Add an entry or set a due date on a task.</WorkspaceEmpty>}
+
       {agendaLimited && <p className="hn-calendar-note">Some items are hidden. Choose a later starting date to see more.</p>}
     </section>
   </div>;

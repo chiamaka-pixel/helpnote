@@ -57,6 +57,7 @@ export async function setHabitDay(id: string, day: string, outcome: HabitOutcome
     : await entries.upsert({ user_id: session.owner, habit_id: id, day, outcome }, { onConflict: "user_id,habit_id,day" });
   if (saveError) return { error: "Could not update this habit day. Check whether it is scheduled and has started." };
   revalidatePath("/habits");
+  revalidatePath("/");
   return {};
 }
 

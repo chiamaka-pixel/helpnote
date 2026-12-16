@@ -6,6 +6,7 @@ import { PageIntro, WorkspaceLoading } from "@/components/workspace/shared";
 import { calendarSession, loadCalendar } from "@/features/calendar/calendar-data";
 import { CalendarPage as CalendarWorkspace } from "@/features/calendar/calendar-page";
 import "@/features/calendar/calendar.css";
+import { loadCalendarMonth } from "@/features/calendar/month-data";
 
 export const metadata = { title: "Calendar · HelpNote" };
 type Props = { searchParams: Promise<{ date?: string | string[]; notice?: string | string[]; new?: string | string[] }> };
@@ -21,7 +22,9 @@ async function CalendarContent({ searchParams }: Props) {
       <Link href="/calendar">Try again</Link>
     </Alert>
   </div>;
-  return <CalendarWorkspace data={data} saved={params.notice === "saved"} adding={params.new === "1"} />;
+  const month = await loadCalendarMonth(session, data.start).catch(() => null);
+  return <CalendarWorkspace data={data} month={month}
+    saved={params.notice === "saved"} adding={params.new === "1"} />;
 }
 
 export default function CalendarPage(props: Props) {
