@@ -25,6 +25,109 @@ export type Database = {
   public: {
     Tables: {
       profiles: Table<Record<never, never>>;
+      job_categories: Table<{
+        name: string;
+        description: string;
+        archived_at: string | null;
+      }, "name">;
+
+      job_opportunities: Table<{
+        organization_id: string | null;
+        contact_id: string | null;
+        category_id: string | null;
+        title: string;
+        company_name: string;
+        description: string;
+        location: string;
+        industry: string;
+        employment_type: string;
+        seniority: string;
+        work_mode: "unspecified" | "onsite" | "remote" | "hybrid";
+        requirements: string;
+        benefits: string;
+        source: string;
+        source_url: string;
+        application_url: string;
+        discovered_on: string | null;
+        verified_on: string | null;
+        deadline: string | null;
+        salary_min: number | null;
+        salary_max: number | null;
+        currency: string;
+        salary_frequency: "unspecified" | "hourly" | "daily" |
+          "weekly" | "monthly" | "yearly" | "contract";
+        notes: string;
+        status: "saved" | "interested" | "not_interested" | "closed";
+        archived_at: string | null;
+        search_document: string;
+      }, "title", "search_document">;
+
+      job_applications: Table<{
+        opportunity_id: string | null;
+        organization_id: string | null;
+        contact_id: string | null;
+        category_id: string | null;
+        title: string;
+        company_name: string;
+        method: string;
+        reference: string;
+        status: "preparing" | "applied" | "awaiting_response" |
+          "shortlisted" | "interview" | "assessment" |
+          "offer_received" | "accepted" | "employer_rejected" |
+          "withdrawn" | "offer_declined" | "position_closed";
+        applied_on: string | null;
+        response_on: string | null;
+        follow_up_on: string | null;
+        expected_salary: number | null;
+        currency: string;
+        notes: string;
+        feedback: string;
+        archived_at: string | null;
+      }, "title">;
+
+      job_application_history: {
+        Row: {
+          id: string;
+          user_id: string;
+          application_id: string;
+          previous_status: string | null;
+          new_status: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+
+      job_outreach: Table<{
+        application_id: string | null;
+        opportunity_id: string | null;
+        organization_id: string | null;
+        contact_id: string | null;
+        subject: string;
+        channel: string;
+        direction: "outbound" | "inbound";
+        message: string;
+        outcome: string;
+        occurred_on: string;
+        follow_up_on: string | null;
+        archived_at: string | null;
+      }, "subject" | "occurred_on">;
+
+      job_interviews: Table<{
+        application_id: string;
+        title: string;
+        kind: "interview" | "assessment";
+        scheduled_at: string | null;
+        location: string;
+        meeting_url: string;
+        status: "scheduled" | "completed" | "cancelled" |
+          "rescheduled" | "missed";
+        preparation: string;
+        feedback: string;
+        archived_at: string | null;
+      }, "application_id" | "title">;
+
       organizations: DirectoryRecord;
       professional_contacts: DirectoryRecord;
       contact_affiliations: {

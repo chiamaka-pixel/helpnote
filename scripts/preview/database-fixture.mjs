@@ -5,7 +5,9 @@ const tables = new Set(['projects','project_milestones','tasks','project_entries
   'notes','categories','user_settings','capture_items','calendar_entries','calendar_task_reminders','calendar_task_acknowledgments',
   'work_shifts','organizations','professional_contacts','contact_affiliations','personal_habits','personal_habit_days','personal_goals','finance_entries',
   'task_recurrence_rules','shift_rotation_rules',
-  'task_recurrence_exceptions','shift_rotation_exceptions']);
+  'task_recurrence_exceptions','shift_rotation_exceptions',
+    'job_categories','job_opportunities','job_applications',
+    'job_application_history','job_outreach','job_interviews']);
 const fixtureTables = new Set(['recordings','transcripts']);
 const rpcNames = new Set(['search_workspace_projects','project_milestone_progress','project_workspace_summary','apply_project_template',
   'process_capture_item','pending_calendar_task_reminders','finance_month_totals']);
