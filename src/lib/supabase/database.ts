@@ -141,9 +141,26 @@ export type Database = {
         title: string; time_zone: string; starts_at: string; ends_at: string; starts_on: string; ends_on: string;
       }, "title" | "time_zone" | "starts_at" | "ends_at", "starts_on" | "ends_on">;
       calendar_task_reminders: {
-        Row: { user_id: string; task_id: string; enabled: boolean };
-        Insert: { user_id?: string; task_id: string; enabled?: boolean };
-        Update: { enabled?: boolean }; Relationships: [];
+        Row: {
+          user_id: string;
+          task_id: string;
+          enabled: boolean;
+          snoozed_until: string | null;
+          snoozed_due_date: string | null;
+        };
+        Insert: {
+          user_id?: string;
+          task_id: string;
+          enabled?: boolean;
+          snoozed_until?: string | null;
+          snoozed_due_date?: string | null;
+        };
+        Update: {
+          enabled?: boolean;
+          snoozed_until?: string | null;
+          snoozed_due_date?: string | null;
+        };
+        Relationships: [];
       };
       calendar_task_acknowledgments: {
         Row: { user_id: string; task_id: string; due_date: string; acknowledged_at: string };

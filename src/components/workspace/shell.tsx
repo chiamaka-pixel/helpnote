@@ -25,6 +25,7 @@ const workspaces: Record<WorkspaceKey, Destination & { groups: NavigationGroup[]
         { href: "/planner", label: "Daily planner", icon: CalendarDays },
         { href: "/review", label: "Weekly review", icon: BookOpen },
         { href: "/calendar", label: "Calendar", icon: CalendarDays },
+        { href: "/reminders", label: "Reminders", icon: Bell },
         { href: "/tasks", label: "Tasks", icon: CheckSquare },
         { href: "/shifts", label: "Work schedules", icon: Clock },
         { href: "/recurring", label: "Recurring schedules", icon: Clock },
@@ -218,7 +219,7 @@ function Shell({ children }: { children: ReactNode }) {
             <Link className="hn-button ws-header-search" data-variant="outline" href="/search" title="Search workspace (Ctrl or ⌘ + K)">
               <Search size={16} aria-hidden="true" /><span>Search workspace</span><kbd aria-hidden="true">Ctrl K</kbd>
             </Link>
-            <Link className="hn-button ws-header-icon" data-variant="ghost" href="/calendar#reminders" title="Reminders" aria-label="Reminders"><Bell size={17} aria-hidden="true" /></Link>
+            <Link className="hn-button ws-header-icon" data-variant="ghost" href="/reminders" title="Reminders" aria-label="Reminders"><Bell size={17} aria-hidden="true" /></Link>
             <Link className="hn-button ws-header-capture" href="/capture" title="Capture" aria-label="Capture"><Plus size={17} aria-hidden="true" /><span>Capture</span></Link>
             {creation && <Link className="hn-button ws-header-create" href={creation.href} aria-label={creation.label} title={creation.label}><Plus aria-hidden="true" /><span>{creation.label}</span></Link>}
             {pathname === "/notes" && <Button className="ws-header-create" aria-label="New note" title="New note" loading={busy.includes("create-note")} onClick={async () => {
