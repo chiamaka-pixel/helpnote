@@ -89,6 +89,7 @@ export type Database = {
         ends_on: string | null;
         frequency: "daily" | "weekly" | "monthly";
         repeat_interval: number;
+        paused_at: string | null;
         archived_at: string | null;
       }, "title" | "starts_on" | "frequency">;
 
@@ -99,6 +100,7 @@ export type Database = {
         ends_at: string | null;
         work_hours: number;
         rest_hours: number;
+        paused_at: string | null;
         archived_at: string | null;
       }, "title" | "starts_at" | "work_hours" | "rest_hours">;
 

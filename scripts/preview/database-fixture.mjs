@@ -73,6 +73,7 @@ async function route(req, res, url, request, json) {
     else if (value.startsWith('neq.')) where.push(col+' <> '+literal(value.slice(4)));
     else if (value.startsWith('gte.')) where.push(col+' >= '+literal(value.slice(4)));
     else if (value.startsWith('lte.')) where.push(col+' <= '+literal(value.slice(4)));
+    else if (value.startsWith('gt.')) where.push(col+' > '+literal(value.slice(3)));
     else if (value.startsWith('lt.')) where.push(col+' < '+literal(value.slice(3)));
     else if (value.startsWith('ilike.')) where.push(col+' ilike '+literal(value.slice(6)));
     else if (value === 'not.is.null') where.push(col+' is not null');

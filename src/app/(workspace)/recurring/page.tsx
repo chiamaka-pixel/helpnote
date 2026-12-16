@@ -14,6 +14,7 @@ import {
   RotationForm,
   GenerateOccurrencesForm,
   RecurrenceStatusForm,
+  RecurrenceArchiveForm,
 } from "@/features/recurrence/recurrence-forms";
 import "@/features/recurrence/recurrence.css";
 
@@ -64,13 +65,13 @@ async function RecurringContent() {
       <section className="ws-surface recurrence-stat">
         <Repeat size={20} />
         <span>Active task rules</span>
-        <strong>{tasks.data.filter(rule => !rule.archived_at).length}</strong>
+        <strong>{tasks.data.filter(rule => !rule.archived_at && !rule.paused_at).length}</strong>
       </section>
 
       <section className="ws-surface recurrence-stat">
         <Clock size={20} />
         <span>Active work rotations</span>
-        <strong>{rotations.data.filter(rule => !rule.archived_at).length}</strong>
+        <strong>{rotations.data.filter(rule => !rule.archived_at && !rule.paused_at).length}</strong>
       </section>
     </div>
 
@@ -111,12 +112,34 @@ async function RecurringContent() {
                 Starts {rule.starts_on}
                 {rule.ends_on ? ` | Ends ${rule.ends_on}` : ""}
               </small>
-              <small>{rule.archived_at ? "Paused" : "Active"}</small>
-              <RecurrenceStatusForm
-                key={String(rule.archived_at)}
+              <small>{rule.archived_at
+                ? "Archived"
+                : rule.paused_at ? "Paused" : "Active"}</small>
+
+              {!rule.archived_at && <>
+                <RecurrenceStatusForm
+                  key={String(rule.paused_at)}
+                  id={rule.id}
+                  kind="task"
+                  paused={Boolean(rule.paused_at)}
+                />
+
+                <details>
+                  <summary>Edit schedule</summary>
+                  <RecurringTaskForm today={today} rule={rule} />
+                  <p className="recurrence-muted">
+                    Changes affect newly generated occurrences.
+                    Existing tasks and shifts remain unchanged.
+                  </p>
+                </details>
+              </>}
+
+              <RecurrenceArchiveForm
+                key={rule.updated_at}
                 id={rule.id}
                 kind="task"
-                paused={Boolean(rule.archived_at)}
+                version={rule.updated_at}
+                archived={Boolean(rule.archived_at)}
               />
             </li>
           )}
@@ -143,12 +166,34 @@ async function RecurringContent() {
                   timeZone: rule.time_zone,
                 })} | {rule.time_zone}
               </small>
-              <small>{rule.archived_at ? "Paused" : "Active"}</small>
-              <RecurrenceStatusForm
-                key={String(rule.archived_at)}
+              <small>{rule.archived_at
+                ? "Archived"
+                : rule.paused_at ? "Paused" : "Active"}</small>
+
+              {!rule.archived_at && <>
+                <RecurrenceStatusForm
+                  key={String(rule.paused_at)}
+                  id={rule.id}
+                  kind="shift"
+                  paused={Boolean(rule.paused_at)}
+                />
+
+                <details>
+                  <summary>Edit schedule</summary>
+                  <RotationForm today={today} zone={zone} rule={rule} />
+                  <p className="recurrence-muted">
+                    Changes affect newly generated occurrences.
+                    Existing tasks and shifts remain unchanged.
+                  </p>
+                </details>
+              </>}
+
+              <RecurrenceArchiveForm
+                key={rule.updated_at}
                 id={rule.id}
                 kind="shift"
-                paused={Boolean(rule.archived_at)}
+                version={rule.updated_at}
+                archived={Boolean(rule.archived_at)}
               />
             </li>
           )}

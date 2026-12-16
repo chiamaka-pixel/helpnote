@@ -1,11 +1,16 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useId } from "react";
+import type { Row } from "@/lib/supabase/database";
+import { shiftFormValue } from "@/features/calendar/calendar-model";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { FormLabel, TextInput } from "@/components/ui/fields";
 import {
   setRecurrencePaused,
+  setRecurrenceArchived,
+  editRecurringTask,
+  editShiftRotation,
   createRecurringTask,
   createShiftRotation,
   generateRecurringOccurrences,
@@ -19,22 +24,34 @@ function Feedback({ state }: { state: RecurrenceState }) {
   </>;
 }
 
-export function RecurringTaskForm({ today }: { today: string }) {
-  const [state, action, pending] = useActionState(createRecurringTask, {});
+export function RecurringTaskForm({
+  today,
+  rule,
+}: {
+  today: string;
+  rule?: Row<"task_recurrence_rules">;
+}) {
+  const prefix = useId();
+  const [state, action, pending] = useActionState(
+    rule
+      ? editRecurringTask.bind(null, rule.id, rule.updated_at)
+      : createRecurringTask,
+    {},
+  );
 
   return <form action={action} className="ws-form">
     <fieldset disabled={pending} className="ws-form-grid">
-      <legend>New recurring task</legend>
+      <legend>{rule ? "Edit recurring task" : "New recurring task"}</legend>
 
       <div className="ws-field">
-        <FormLabel htmlFor="repeat-title">Task title</FormLabel>
-        <TextInput id="repeat-title" name="title" required maxLength={180}
-          placeholder="e.g. Practice TypeScript" />
+        <FormLabel htmlFor={prefix + "-repeat-title"}>Task title</FormLabel>
+        <TextInput id={prefix + "-repeat-title"} name="title" required maxLength={180}
+          defaultValue={rule?.title ?? ""} placeholder="e.g. Practice TypeScript" />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="repeat-priority">Priority</FormLabel>
-        <select id="repeat-priority" name="priority" defaultValue="Normal">
+        <FormLabel htmlFor={prefix + "-repeat-priority"}>Priority</FormLabel>
+        <select id={prefix + "-repeat-priority"} name="priority" defaultValue={rule?.priority ?? "Normal"}>
           <option>Low</option>
           <option>Normal</option>
           <option>High</option>
@@ -42,25 +59,25 @@ export function RecurringTaskForm({ today }: { today: string }) {
       </div>
 
       <div className="ws-field recurrence-wide">
-        <FormLabel htmlFor="repeat-description">Description</FormLabel>
-        <textarea id="repeat-description" name="description"
-          rows={3} maxLength={10000} placeholder="Optional task details" />
+        <FormLabel htmlFor={prefix + "-repeat-description"}>Description</FormLabel>
+        <textarea id={prefix + "-repeat-description"} name="description"
+          rows={3} defaultValue={rule?.description ?? ""} maxLength={10000} placeholder="Optional task details" />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="repeat-start">Start date</FormLabel>
-        <TextInput id="repeat-start" name="starts_on" type="date"
-          defaultValue={today} required />
+        <FormLabel htmlFor={prefix + "-repeat-start"}>Start date</FormLabel>
+        <TextInput id={prefix + "-repeat-start"} name="starts_on" type="date"
+          defaultValue={rule?.starts_on ?? today} required />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="repeat-end">End date (optional)</FormLabel>
-        <TextInput id="repeat-end" name="ends_on" type="date" />
+        <FormLabel htmlFor={prefix + "-repeat-end"}>End date (optional)</FormLabel>
+        <TextInput id={prefix + "-repeat-end"} name="ends_on" type="date" defaultValue={rule?.ends_on ?? ""} />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="repeat-frequency">Repeat frequency</FormLabel>
-        <select id="repeat-frequency" name="frequency" defaultValue="daily">
+        <FormLabel htmlFor={prefix + "-repeat-frequency"}>Repeat frequency</FormLabel>
+        <select id={prefix + "-repeat-frequency"} name="frequency" defaultValue={rule?.frequency ?? "daily"}>
           <option value="daily">Daily</option>
           <option value="weekly">Weekly</option>
           <option value="monthly">Monthly</option>
@@ -68,9 +85,9 @@ export function RecurringTaskForm({ today }: { today: string }) {
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="repeat-interval">Repeat every</FormLabel>
-        <TextInput id="repeat-interval" name="interval" type="number"
-          min={1} max={365} defaultValue={1} required />
+        <FormLabel htmlFor={prefix + "-repeat-interval"}>Repeat every</FormLabel>
+        <TextInput id={prefix + "-repeat-interval"} name="interval" type="number"
+          min={1} max={365} defaultValue={rule?.repeat_interval ?? 1} required />
       </div>
     </fieldset>
 
@@ -80,24 +97,37 @@ export function RecurringTaskForm({ today }: { today: string }) {
     </p>
 
     <Feedback state={state} />
-    <Button type="submit" loading={pending}>Save recurring task</Button>
+    <Button type="submit" loading={pending}>{rule ? "Save changes" : "Save recurring task"}</Button>
   </form>;
 }
 
 export function RotationForm({
   today,
   zone,
+  rule,
 }: {
   today: string;
   zone: string;
+  rule?: Row<"shift_rotation_rules">;
 }) {
-  const [state, action, pending] = useActionState(createShiftRotation, {});
-  const [work, setWork] = useState("48");
-  const [rest, setRest] = useState("96");
+  const prefix = useId();
+  const [state, action, pending] = useActionState(
+    rule
+      ? editShiftRotation.bind(null, rule.id, rule.updated_at)
+      : createShiftRotation,
+    {},
+  );
+
+  const [work, setWork] = useState(String(rule?.work_hours ?? 48));
+  const [rest, setRest] = useState(String(rule?.rest_hours ?? 96));
+
+  const initial = rule
+    ? shiftFormValue(rule.starts_at, rule.time_zone)
+    : { date: today, time: "08:00" };
 
   return <form action={action} className="ws-form">
     <fieldset disabled={pending} className="ws-form-grid">
-      <legend>New work rotation</legend>
+      <legend>{rule ? "Edit work rotation" : "New work rotation"}</legend>
 
       <div className="recurrence-presets recurrence-wide">
         <Button type="button" variant="outline"
@@ -115,41 +145,41 @@ export function RotationForm({
       </div>
 
       <div className="ws-field recurrence-wide">
-        <FormLabel htmlFor="rotation-title">Schedule title</FormLabel>
-        <TextInput id="rotation-title" name="title" required maxLength={180}
-          placeholder="e.g. Hospital work rotation" />
+        <FormLabel htmlFor={prefix + "-rotation-title"}>Schedule title</FormLabel>
+        <TextInput id={prefix + "-rotation-title"} name="title" required maxLength={180}
+          defaultValue={rule?.title ?? ""} placeholder="e.g. Hospital work rotation" />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="rotation-date">First shift date</FormLabel>
-        <TextInput id="rotation-date" name="starts_on" type="date"
-          defaultValue={today} required />
+        <FormLabel htmlFor={prefix + "-rotation-date"}>First shift date</FormLabel>
+        <TextInput id={prefix + "-rotation-date"} name="starts_on" type="date"
+          defaultValue={initial.date} required />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="rotation-time">Start time</FormLabel>
-        <TextInput id="rotation-time" name="start_time" type="time"
-          defaultValue="08:00" required />
+        <FormLabel htmlFor={prefix + "-rotation-time"}>Start time</FormLabel>
+        <TextInput id={prefix + "-rotation-time"} name="start_time" type="time"
+          defaultValue={initial.time} required />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="rotation-work">Working hours</FormLabel>
-        <TextInput id="rotation-work" name="work_hours" type="number"
+        <FormLabel htmlFor={prefix + "-rotation-work"}>Working hours</FormLabel>
+        <TextInput id={prefix + "-rotation-work"} name="work_hours" type="number"
           min={1} max={48} value={work} required
           onChange={(event) => setWork(event.target.value)} />
       </div>
 
       <div className="ws-field">
-        <FormLabel htmlFor="rotation-rest">Rest hours</FormLabel>
-        <TextInput id="rotation-rest" name="rest_hours" type="number"
+        <FormLabel htmlFor={prefix + "-rotation-rest"}>Rest hours</FormLabel>
+        <TextInput id={prefix + "-rotation-rest"} name="rest_hours" type="number"
           min={1} max={720} value={rest} required
           onChange={(event) => setRest(event.target.value)} />
       </div>
 
       <div className="ws-field recurrence-wide">
-        <FormLabel htmlFor="rotation-zone">Time zone</FormLabel>
-        <TextInput id="rotation-zone" name="time_zone"
-          defaultValue={zone} required maxLength={100} />
+        <FormLabel htmlFor={prefix + "-rotation-zone"}>Time zone</FormLabel>
+        <TextInput id={prefix + "-rotation-zone"} name="time_zone"
+          defaultValue={rule?.time_zone ?? zone} required maxLength={100} />
       </div>
     </fieldset>
 
@@ -159,7 +189,7 @@ export function RotationForm({
     </p>
 
     <Feedback state={state} />
-    <Button type="submit" loading={pending}>Save work rotation</Button>
+    <Button type="submit" loading={pending}>{rule ? "Save changes" : "Save work rotation"}</Button>
   </form>;
 }
 
@@ -204,4 +234,27 @@ export function RecurrenceStatusForm({
       </Button>
     </form>
   );
+}
+
+export function RecurrenceArchiveForm({
+  id, kind, version, archived,
+}: {
+  id: string;
+  kind: "task" | "shift";
+  version: string;
+  archived: boolean;
+}) {
+  const [state, action, pending] = useActionState(
+    setRecurrenceArchived.bind(
+      null, kind, id, version, !archived,
+    ),
+    {},
+  );
+
+  return <form action={action} className="ws-form">
+    <Feedback state={state} />
+    <Button type="submit" variant="outline" loading={pending}>
+      {archived ? "Restore schedule" : "Archive schedule"}
+    </Button>
+  </form>;
 }

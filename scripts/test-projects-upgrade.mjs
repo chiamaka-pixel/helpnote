@@ -100,6 +100,7 @@ try {
       ["20261213001900_recurrence.sql", "recurrence.sql"],
       ["20261213002000_recurrence_management.sql", "recurrence_management.sql"],
       ["20261213002100_advanced_reminders.sql", "advanced_reminders.sql"],
+      ["20261213002200_recurrence_lifecycle.sql", "recurrence_lifecycle.sql"],
     ];
     for (const [migration, suite] of workspaceSuites) {
       if (!migrations.includes(migration)) continue;

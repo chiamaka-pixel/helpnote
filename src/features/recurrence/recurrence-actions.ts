@@ -27,12 +27,15 @@ function refreshSchedules() {
     "/calendar",
     "/shifts",
     "/recurring",
+    "/planner",
+    "/review",
   ]) {
     revalidatePath(path);
   }
 }
 
-export async function createRecurringTask(
+async function saveRecurringTask(
+  editing: { id: string; version: string } | null,
   _previous: RecurrenceState,
   form: FormData,
 ): Promise<RecurrenceState> {
@@ -76,9 +79,16 @@ export async function createRecurringTask(
     return { error: "Task description is too long." };
   }
 
-  const { error } = await session.client
-    .from("task_recurrence_rules")
-    .insert({
+  const values: {
+    user_id: string;
+    title: string;
+    description: string;
+    starts_on: string;
+    ends_on: string | null;
+    frequency: "daily" | "weekly" | "monthly";
+    repeat_interval: number;
+    priority: "Low" | "Normal" | "High";
+  } = {
       user_id: session.owner,
       title,
       description,
@@ -87,15 +97,32 @@ export async function createRecurringTask(
       frequency,
       repeat_interval: interval,
       priority,
-    });
+  };
 
-  if (error) return { error: "Could not save the recurring task." };
+  const table = session.client.from("task_recurrence_rules");
+
+  const response = editing
+    ? await table.update({
+        ...values,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", editing.id)
+      .eq("user_id", session.owner)
+      .eq("updated_at", editing.version)
+      .is("archived_at", null)
+      .select("id").maybeSingle()
+    : await table.insert(values).select("id").maybeSingle();
+
+  if (response.error || !response.data) {
+    return { error: "Could not save the rule. Refresh and try again." };
+  }
 
   refreshSchedules();
   return { message: "Recurring task saved. Generate occurrences when ready." };
 }
 
-export async function createShiftRotation(
+async function saveShiftRotation(
+  editing: { id: string; version: string } | null,
   _previous: RecurrenceState,
   form: FormData,
 ): Promise<RecurrenceState> {
@@ -130,18 +157,32 @@ export async function createShiftRotation(
     return { error: "Enter a valid starting date and time." };
   }
 
-  const { error } = await session.client
-    .from("shift_rotation_rules")
-    .insert({
+  const values = {
       user_id: session.owner,
       title,
       time_zone: zone,
       starts_at: startsAt,
       work_hours: workHours,
       rest_hours: restHours,
-    });
+  };
 
-  if (error) return { error: "Could not save the work rotation." };
+  const table = session.client.from("shift_rotation_rules");
+
+  const response = editing
+    ? await table.update({
+        ...values,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", editing.id)
+      .eq("user_id", session.owner)
+      .eq("updated_at", editing.version)
+      .is("archived_at", null)
+      .select("id").maybeSingle()
+    : await table.insert(values).select("id").maybeSingle();
+
+  if (response.error || !response.data) {
+    return { error: "Could not save the rotation. Refresh and try again." };
+  }
 
   refreshSchedules();
   return { message: "Work rotation saved. Generate occurrences when ready." };
@@ -179,10 +220,10 @@ export async function generateRecurringOccurrences(
       await Promise.all([
         client.from("task_recurrence_rules")
           .select("*").eq("user_id", owner)
-          .is("archived_at", null).limit(101),
+          .is("archived_at", null).is("paused_at", null).limit(101),
         client.from("shift_rotation_rules")
           .select("*").eq("user_id", owner)
-          .is("archived_at", null).limit(101),
+          .is("archived_at", null).is("paused_at", null).limit(101),
         client.from("task_recurrence_exceptions")
           .select("*").eq("user_id", owner)
           .gte("occurrence_on", today)
@@ -322,7 +363,7 @@ export async function setRecurrencePaused(
   }
 
   const values = {
-    archived_at: paused ? new Date().toISOString() : null,
+    paused_at: paused ? new Date().toISOString() : null,
     updated_at: new Date().toISOString(),
   };
 
@@ -353,4 +394,89 @@ export async function setRecurrencePaused(
       ? "Schedule paused. Existing occurrences were preserved."
       : "Schedule resumed. Generate occurrences when ready.",
   };
+}
+
+export async function setRecurrenceArchived(
+  kind: "task" | "shift",
+  id: string,
+  version: string,
+  archived: boolean,
+  _previous: RecurrenceState,
+  form: FormData,
+): Promise<RecurrenceState> {
+  void _previous;
+  void form;
+
+  const session = await calendarSession(true);
+
+  if (!session) return { error: "Your session has expired." };
+
+  if (!/^[0-9a-f-]{36}$/i.test(id) ||
+      !Number.isFinite(Date.parse(version)) ||
+      !["task", "shift"].includes(kind)) {
+    return { error: "Invalid schedule." };
+  }
+
+  const values = {
+    archived_at: archived ? new Date().toISOString() : null,
+    paused_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const table = kind === "task"
+    ? "task_recurrence_rules"
+    : "shift_rotation_rules";
+
+  const { data, error } = await session.client
+    .from(table)
+    .update(values)
+    .eq("id", id)
+    .eq("user_id", session.owner)
+    .eq("updated_at", version)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { error: "Schedule changed. Refresh and try again." };
+  }
+
+  refreshSchedules();
+
+  return {
+    message: archived
+      ? "Schedule archived. Existing occurrences were preserved."
+      : "Schedule restored in paused state. Resume when ready.",
+  };
+}
+
+export async function createRecurringTask(
+  previous: RecurrenceState,
+  form: FormData,
+) {
+  return saveRecurringTask(null, previous, form);
+}
+
+export async function createShiftRotation(
+  previous: RecurrenceState,
+  form: FormData,
+) {
+  return saveShiftRotation(null, previous, form);
+}
+
+export async function editRecurringTask(
+  id: string,
+  version: string,
+  previous: RecurrenceState,
+  form: FormData,
+) {
+  return saveRecurringTask({ id, version }, previous, form);
+}
+
+export async function editShiftRotation(
+  id: string,
+  version: string,
+  previous: RecurrenceState,
+  form: FormData,
+) {
+  return saveShiftRotation({ id, version }, previous, form);
 }

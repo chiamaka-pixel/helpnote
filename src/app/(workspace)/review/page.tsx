@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  CheckSquare, Target, Banknote, CalendarDays,
+  CheckSquare, Target, Banknote, CalendarDays, Clock,
 } from "lucide-react";
 import { Alert, Badge } from "@/components/ui/feedback";
 import { PageIntro } from "@/components/workspace/shared";
@@ -15,8 +15,10 @@ import {
   calendarDate,
   calendarLabel,
   addCalendarDays,
+  localShiftInstant,
 } from "@/features/calendar/calendar-model";
 import { decimalAmount } from "@/features/finance/finance-model";
+import { weeklyWorkStatistics } from "@/features/planner/work-statistics";
 import "@/features/planner/planner.css";
 
 export const metadata = {
@@ -47,6 +49,34 @@ async function ReviewContent({ searchParams }: Props) {
   const end = addCalendarDays(start, 6) ?? start;
   const previous = addCalendarDays(start, -7);
   const next = addCalendarDays(start, 7);
+
+  const work = await (async () => {
+    try {
+      const nextWeek = addCalendarDays(end, 1);
+
+      if (!nextWeek) return null;
+
+      const from = localShiftInstant(start, "00:00", zone);
+      const through = localShiftInstant(nextWeek, "00:00", zone);
+
+      const shifts = await client.from("work_shifts")
+        .select("starts_at,ends_at")
+        .eq("user_id", owner)
+        .lt("starts_at", through)
+        .gt("ends_at", from)
+        .limit(501);
+
+      if (shifts.error || shifts.data.length > 500) {
+        return null;
+      }
+
+      return weeklyWorkStatistics(
+        shifts.data, from, through,
+      );
+    } catch {
+      return null;
+    }
+  })();
 
   const [tasks, marks, finance, goals] = await Promise.all([
     client.from("tasks")
@@ -118,6 +148,40 @@ async function ReviewContent({ searchParams }: Props) {
     </p>
 
     <div className="planner-grid">
+      <section className="ws-surface planner-panel">
+        <div className="planner-heading">
+          <Clock size={20} />
+          <h2>Scheduled working hours</h2>
+        </div>
+
+        {work === null
+          ? <Alert tone="warning"
+              title="Work schedule totals are unavailable." />
+          : <>
+              <strong className="planner-metric">
+                {work.hours.toLocaleString("en-NG", {
+                  maximumFractionDigits: 2,
+                })} h
+              </strong>
+
+              <p>{work.count} scheduled shifts</p>
+
+              <p>
+                Average: {work.averageHours.toLocaleString(
+                  "en-NG",
+                  { maximumFractionDigits: 2 },
+                )} hours per shift
+              </p>
+
+              <p className="planner-muted">
+                Only scheduled hours within this week are counted.
+                Overlapping shifts are counted separately.
+                These are not actual attendance hours.
+              </p>
+            </>}
+
+        <Link href="/shifts">Review work schedule</Link>
+      </section>
       <section className="ws-surface planner-panel">
         <div className="planner-heading">
           <CheckSquare size={20} />
