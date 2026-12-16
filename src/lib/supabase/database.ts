@@ -40,6 +40,8 @@ export type Database = {
         note_kind: "note" | "journal" | "shopping_list"; journal_on: string | null;
       }, never, "revision">;
       tasks: Table<TaskBoardFields & {
+        recurrence_rule_id: string | null;
+        occurrence_on: string | null;
         project_id: string | null; title: string; description: string; due_date: string | null;
         priority: Task["priority"]; status: "open" | "completed";
       }, "title">;
@@ -79,8 +81,63 @@ export type Database = {
         scope: FinanceScope; direction: FinanceDirection; title: string; category: string; amount_minor: number;
         currency: FinanceCurrency; entry_date: string; memo: string; archived_at: string | null;
       }, "scope" | "direction" | "title" | "amount_minor" | "currency" | "entry_date">;
+      task_recurrence_rules: Table<{
+        title: string;
+        description: string;
+        priority: Task["priority"];
+        starts_on: string;
+        ends_on: string | null;
+        frequency: "daily" | "weekly" | "monthly";
+        repeat_interval: number;
+        archived_at: string | null;
+      }, "title" | "starts_on" | "frequency">;
+
+      shift_rotation_rules: Table<{
+        title: string;
+        time_zone: string;
+        starts_at: string;
+        ends_at: string | null;
+        work_hours: number;
+        rest_hours: number;
+        archived_at: string | null;
+      }, "title" | "starts_at" | "work_hours" | "rest_hours">;
+
+      task_recurrence_exceptions: {
+        Row: {
+          user_id: string;
+          rule_id: string;
+          occurrence_on: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          rule_id: string;
+          occurrence_on: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+
+      shift_rotation_exceptions: {
+        Row: {
+          user_id: string;
+          rule_id: string;
+          occurrence_at: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          rule_id: string;
+          occurrence_at: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+
       calendar_entries: Table<{ title: string; event_date: string }, "title" | "event_date">;
       work_shifts: Table<{
+        rotation_rule_id: string | null;
+        occurrence_at: string | null;
         title: string; time_zone: string; starts_at: string; ends_at: string; starts_on: string; ends_on: string;
       }, "title" | "time_zone" | "starts_at" | "ends_at", "starts_on" | "ends_on">;
       calendar_task_reminders: {
