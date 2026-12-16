@@ -1,5 +1,15 @@
 # Phased implementation roadmap
 
+The approved V2 execution sequence is five autonomous local batches. The historical phase numbers below identify specifications and migration dependencies.
+
+1. Preserve Projects and release-preflight evidence. Implement the approved visual system, workspace shell, capture, calendar, in-app reminders and shared directory.
+2. Integrate the Personal workspace with planning, notes and voice, work schedules, routines, habits, goals, journal, shopping and personal finance.
+3. Deliver Career & Growth using the approved job, CV, events, education, SIWES, skills and portfolio specifications.
+4. Complete Business & Software Studio by integrating Projects, freelance and finance. Keep the reconciled production import under its own approval gate.
+5. Exercise complete cross-workspace workflows, owner isolation, release compatibility and recovery.
+
+Continue local work across batch boundaries while separately authorized release operations remain gated. [Implementation checkpoint](IMPLEMENTATION_PROGRESS.md)
+
 Complexity is relative engineering effort and uncertainty. Each phase has independently reviewable slices. Start with the smallest compatible schema and two working paths rather than prebuilding later modules.
 
 | Phase | Delivery order and dependencies | Complexity | Minimum acceptance |
@@ -17,6 +27,6 @@ Complexity is relative engineering effort and uncertainty. Each phase has indepe
 | Subsequent Freelance | Retain clients, proposals/quotes, contracts, engagements, deliverables, time, invoices and payment allocations after approval of money rules. | Very high | Unique issued numbers under concurrency, immutable documents, correct balances and scoped exports. |
 | Subsequent Finance and integrations | Retain personal/business/project ledgers, reporting, linked Career expenses, backups and optional sync/notification experiments. | Very high | Exact currency-tagged totals reconcile, estimates stay separate and core use stays independent of integrations. |
 
-**First implementation slice after separate approval and Projects release verification.** Build a protected Capture Inbox that retries safely and processes a text/link draft into an existing or newly created canonical note/task. Add an agenda view with one typed, date-only task reminder. Introduce shared directory records with the earliest usable directory link or picker. Defer richer recurrence and closed-app delivery. The first Job and Event slices use those same keys and scheduling contracts. Phase numbers describe the proposed sequence.
+The first shared slice starts with a protected Capture Inbox, its canonical note/task processing, a dated agenda and task reminders, and a shared directory. Job and Event features reuse those identifiers and scheduling contracts. Richer recurrence and optional closed-app delivery follow separately within the local roadmap.
 
 Every slice requires automated tests and release gates in [Migration and testing](MIGRATION_AND_TESTING_PLAN.md). Preview deployments and production release require owner authorization, with a commercial hosting decision before operational freelance/finance use.

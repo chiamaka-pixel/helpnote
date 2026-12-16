@@ -10,7 +10,10 @@ const v2 = migrations.filter((file) => file.startsWith("20261213000500_"));
 if (v1.length !== 4 || v2.length !== 1 && !process.argv.includes("--baseline-only")) {
   throw new Error("Expected four v1 migrations and one Projects foundation migration.");
 }
-const port = "55442";
+const port = process.argv.find((argument) => argument.startsWith("--port="))?.slice(7) ?? "55442";
+if (!/^[1-9]\d{3,4}$/.test(port) || Number(port) > 65535) {
+  throw new Error("Choose a fixture port between 1000 and 65535 with --port=<number>.");
+}
 const host = "127.0.0.1";
 const db = "helpnote_projects_fixture";
 const env = { ...process.env };
@@ -38,7 +41,7 @@ function sql(file) {
 }
 let started = false;
 try {
-  run("initdb", ["-D", cluster, "-U", "postgres", "--auth=trust", "--encoding=UTF8", "--no-locale"], true);
+  run("initdb", ["-D", cluster, "-U", "postgres", "--auth=trust", "--encoding=UTF8", "--no-locale", "--no-sync"], true);
   run("pg_ctl", ["-D", cluster, "-l", resolve(cluster, "fixture.log"), "-o", "-h " + host + " -p " + port, "-w", "start"], true);
   started = true;
   run("createdb", [...connection, db], true);
@@ -85,6 +88,21 @@ try {
       sql(tests + "/workspace_security.sql");
       sql(tests + "/transcription_security.sql");
       console.log("2.0B.6 template and import idempotency, owner summary and final legacy regressions passed.");
+    }
+    const workspaceSuites = [
+      ["20261213001200_capture_inbox.sql", "capture_inbox.sql"],
+      ["20261213001300_calendar.sql", "calendar.sql"],
+      ["20261213001400_professional_directory.sql", "professional_directory.sql"],
+      ["20261213001500_work_shifts.sql", "work_shifts.sql"],
+      ["20261213001600_personal_habits_goals.sql", "personal_habits_goals.sql"],
+      ["20261213001700_personal_notes.sql", "personal_notes.sql"],
+      ["20261213001800_finance_ledger.sql", "finance_ledger.sql"],
+    ];
+    for (const [migration, suite] of workspaceSuites) {
+      if (!migrations.includes(migration)) continue;
+      sql("supabase/migrations/" + migration);
+      sql(tests + "/" + suite);
+      console.log(suite + " passed.");
     }
   }
   if (process.argv.includes("--hold")) {

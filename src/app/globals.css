@@ -3,26 +3,32 @@
 :root {
   color-scheme: dark;
 
-  --canvas: light-dark(#f7f7f6, #000000);
-  --surface: light-dark(#ffffff, #090909);
-  --elevated: light-dark(#f0f0ef, #111111);
-  --hover: light-dark(#eaeaea, #171717);
-  --pressed: light-dark(#dfdfdf, #232323);
-  --border: light-dark(#dededc, #242424);
-  --border-strong: light-dark(#bcbcbc, #404040);
-  --control-border: light-dark(#8a8a8a, #686868);
-  --text: light-dark(#151515, #ffffff);
-  --text-secondary: light-dark(#555559, #a1a1aa);
-  --text-muted: light-dark(#656568, #858585);
-  --primary: light-dark(#161616, #e5e7eb);
-  --on-primary: light-dark(#ffffff, #080808);
-  --primary-hover: light-dark(#2f2f2f, #ffffff);
-  --primary-pressed: light-dark(#3b3b3b, #cccccc);
-  --focus: light-dark(#3d3d3d, #dddddd);
-  --disabled: light-dark(#767676, #969696);
-  --disabled-surface: light-dark(#ededed, #222222);
-  --selection: light-dark(#d8d8d8, #454545);
-  --on-selection: light-dark(#111111, #f5f5f5);
+  --canvas: light-dark(#f7f6fc, #0f0f13);
+  --rail-surface: light-dark(#efedf8, #0c0c10);
+  --surface: light-dark(#ffffff, #141418);
+  --elevated: light-dark(#f0edf9, #1a1a24);
+  --hover: light-dark(#ede8fb, #232031);
+  --pressed: light-dark(#e6dcfa, #2d2542);
+  --border: light-dark(#ded9ef, #2c2839);
+  --border-strong: light-dark(#c9bfdf, #423955);
+  --control-border: light-dark(#8a7da2, #777085);
+  --text: light-dark(#211936, #f0eeff);
+  --text-secondary: light-dark(#504766, #c0bad2);
+  --text-muted: light-dark(#625874, #a29bb6);
+  --primary: #7c3aed;
+  --on-primary: #fff;
+  --primary-hover: #6d30d5;
+  --primary-pressed: #5e28bc;
+  --brand-indigo: #4f46e5;
+  --brand-accent: light-dark(#6429cb, #a78bfa);
+  --brand-blue: light-dark(#205cb1, #60a5fa);
+  --brand-gradient: linear-gradient(135deg, #7c3aed, #4f46e5);
+  --brand-tint: light-dark(#efe6ff, #251b39);
+  --focus: var(--brand-accent);
+  --disabled: light-dark(#716781, #a29bb6);
+  --disabled-surface: light-dark(#eae5f3, #252332);
+  --selection: light-dark(#dfccfc, #463171);
+  --on-selection: var(--text);
   --scrim: rgb(0 0 0 / 68%);
 
   --success: light-dark(#245d38, #9dd4ae);
@@ -36,9 +42,9 @@
   --information: light-dark(#404040, #d4d4d8);
   --information-surface: light-dark(#f0f0ef, #181818);
 
-  --font-interface: var(--font-geist, "Geist"), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-interface: var(--font-dm-sans, "DM Sans"), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-reading: var(--font-interface);
-  --font-data: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-data: var(--font-dm-mono, "DM Mono"), ui-monospace, Consolas, monospace;
   --type-display: clamp(2.25rem, 1.95rem + 1.25vw, 2.75rem);
   --type-page: clamp(1.75rem, 1.6rem + .65vw, 2rem);
   --type-section: 1.125rem;
@@ -71,8 +77,8 @@
   --navigation-gap: var(--space-6);
   --content-width: 70rem;
   --reading-width: 65ch;
-  --sidebar-expanded: 15rem;
-  --sidebar-collapsed: 4rem;
+  --workspace-rail: 4.25rem;
+  --sidebar-expanded: 16.75rem;
   --workspace-header: 4rem;
   --control-size: 2.75rem;
   --radius-control: .5rem;

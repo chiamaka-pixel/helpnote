@@ -1,6 +1,8 @@
 # Design and UX guidelines
 
-Keep the Luminous Monochrome tokens and primitives from the [design system](../DESIGN_SYSTEM.md). Use true black, graphite surfaces, platinum type and restrained luminous dots in Dark. Light has equivalent readable contrast and semantic affordances. Preserve comfortable editorial hierarchy and use dense lists or tables for operational data. Reserve charts for meaningful measured data with an accessible tabular equivalent.
+Use the approved HelpNote V2 reference for the interface. Dark uses charcoal canvas and layered surfaces, purple and indigo actions, and a restrained purple ambient field. Light uses warm violet neutrals with the same accent family. The app loads DM Sans and DM Mono with local Next.js fonts. Use stronger secondary and muted text colors than the prototype where contrast needs improvement. [Approved reference](../../design/references/helpnote-v2-approved-design.html)
+
+Keep the independent workspace rail visible on desktop when the contextual sidebar is collapsed. On smaller screens use a keyboard-accessible drawer with the workspace switcher, current navigation and appearance setting. Show only usable destinations. Dashboard rows, statistics and empty states come from the workspace's actual records.
 
 - Start with a concise project overview. Keep long documentation and advanced actions behind grouped sections, tabs, and contextual menus. Focus follows route/dialog changes predictably.
 - Pair icons and colors with labels. Use visible focus, consistent interactive targets, semantic headings and landmarks, accessible dialogs and native form controls where possible. Support reduced motion and keyboard alternatives for Kanban moves.

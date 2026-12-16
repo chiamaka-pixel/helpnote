@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { applyThemePreference } from "@/components/appearance-select";
 import { audioMimeType, audioSaveError, reportAudioFailure, voiceBucket } from "@/features/recordings/audio";
 import { transcriptionEndpoint, type TranscriptionResponse, type TranscriptionSnapshot } from "@/features/recordings/transcription";
@@ -17,11 +17,25 @@ const defaultCategories = ["Personal", "Work", "Ideas"];
 export function useWorkspaceData(initial: WorkspaceData) {
   const [data, setData] = useState(initial);
   const [lastTaskSnapshot, setLastTaskSnapshot] = useState(initial.tasks);
+  const [lastNoteSnapshot, setLastNoteSnapshot] = useState(initial.notes);
+  const [savedNotes, setSavedNotes] = useState(initial.notes);
   if (initial.tasks !== lastTaskSnapshot) {
     setLastTaskSnapshot(initial.tasks);
     setData((current) => ({ ...current, tasks: initial.tasks }));
   }
-  const [savedNotes, setSavedNotes] = useState(initial.notes);
+  if (initial.notes !== lastNoteSnapshot) {
+    setLastNoteSnapshot(initial.notes);
+    const previousIds = new Set(lastNoteSnapshot.map(({ id }) => id));
+    const received = initial.notes.filter(({ id }) => !previousIds.has(id));
+    if (received.length) {
+      const appendNew = (current: Note[]) => {
+        const ids = new Set(current.map(({ id }) => id));
+        return [...received.filter(({ id }) => !ids.has(id)), ...current];
+      };
+      setData((current) => ({ ...current, notes: appendNew(current.notes) }));
+      setSavedNotes(appendNew);
+    }
+  }
   const [busy, setBusy] = useState<string[]>([]);
   const [operationError, setOperationError] = useState("");
   const [previews, setPreviews] = useState<Record<string, string>>({});
@@ -32,6 +46,17 @@ export function useWorkspaceData(initial: WorkspaceData) {
   const creationIds = useRef(new Map<string, { signature: string; id: string }>());
   const audioDrafts = useRef(new Map<string, { blob: Blob; url: string }>());
   const saves = useSaveQueue();
+
+  useLayoutEffect(() => {
+    // Register new canonical notes created by server actions before the editor
+    // can submit changes. Keep local drafts and their revision tokens.
+    for (const note of initial.notes) {
+      if (!drafts.current.has(note.id)) {
+        drafts.current.set(note.id, note);
+        savedNoteRevisions.current.set(note.id, note.revision);
+      }
+    }
+  }, [initial.notes]);
 
   useEffect(() => {
     if (initial.preferences.theme) applyThemePreference(initial.preferences.theme);

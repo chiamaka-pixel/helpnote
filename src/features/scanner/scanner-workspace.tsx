@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { FormLabel, Textarea, TextInput } from "@/components/ui/fields";
 import { Alert } from "@/components/ui/feedback";
 import { Dialog, DialogClose } from "@/components/ui/overlays";
-import { LuminousField } from "@/components/workspace/luminous-field";
 import { PageIntro } from "@/components/workspace/shared";
 import type { ProjectOption } from "@/features/projects/project-model";
 import { acceptedDocuments, scannerLimits } from "./document";
@@ -233,7 +232,6 @@ export function ScannerWorkspace({ projects }: { projects: ProjectOption[] }) {
             <DocumentPreview key={sourceVersion}
               source={source} page={page} setPage={setPage} selection={pages} setSelection={setPages} adjustments={previewAdjustments} adjust={adjustPreview} locked={locked} />
           </> : <div className="scan-upload" data-dragging={dragging || undefined}>
-            <LuminousField />
             <div className="scan-upload-content">
               <span className="scan-upload-icon"><ScanText size={30} aria-hidden="true" /></span>
               <h2 id="scan-preview-title">Choose a document</h2>

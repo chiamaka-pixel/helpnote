@@ -6,6 +6,8 @@ import type { MilestoneFields } from "@/features/projects/workspace-model";
 import type { TaskBoardFields } from "@/features/projects/board-model";
 import type { ProjectEntryFields } from "@/features/projects/entry-model";
 import type { ProjectWorkspaceSummary } from "@/features/projects/project-summary";
+import type { DirectoryFields } from "@/features/career/directory-model";
+import type { FinanceCurrency, FinanceDirection, FinanceScope } from "@/features/finance/finance-model";
 
 type Base = { id: string; user_id: string; created_at: string; updated_at: string };
 type Table<Columns, Required extends keyof Columns = never, ReadOnly extends keyof Columns = never> = {
@@ -15,14 +17,27 @@ type Table<Columns, Required extends keyof Columns = never, ReadOnly extends key
   Relationships: [];
 };
 
+type DirectoryRecord = Table<DirectoryFields & {
+  archived_at: string | null; normalized_name: string; normalized_email: string; search_document: string;
+}, "name", "normalized_name" | "normalized_email" | "search_document">;
+
 export type Database = {
   public: {
     Tables: {
       profiles: Table<Record<never, never>>;
+      organizations: DirectoryRecord;
+      professional_contacts: DirectoryRecord;
+      contact_affiliations: {
+        Row: { user_id: string; contact_id: string; organization_id: string };
+        Insert: { user_id?: string; contact_id: string; organization_id: string };
+        Update: never;
+        Relationships: [];
+      };
       categories: Table<{ name: string }, "name">;
       notes: Table<{
         category_id: string | null; project_id: string | null; title: string; document: JSONContent | null;
         plain_text: string; pinned: boolean; revision: number; save_token: string | null;
+        note_kind: "note" | "journal" | "shopping_list"; journal_on: string | null;
       }, never, "revision">;
       tasks: Table<TaskBoardFields & {
         project_id: string | null; title: string; description: string; due_date: string | null;
@@ -37,6 +52,10 @@ export type Database = {
         Row: { id: string; user_id: string; project_id: string; event: string; created_at: string };
         Insert: never; Update: never; Relationships: [];
       };
+      capture_items: Table<{
+        title: string; body: string; source_url: string | null; note_id: string | null; task_id: string | null;
+        processed_as: "note" | "task" | null; processed_at: string | null; archived_at: string | null;
+      }>;
       recordings: Table<{
         title: string; storage_path: string; mime_type: string; bytes: number; duration_ms: number; status: Recording["status"];
         transcription_status: Recording["transcriptionStatus"]; transcription_lease_until: string | null;
@@ -44,11 +63,53 @@ export type Database = {
       }, "title" | "mime_type" | "bytes" | "duration_ms", "storage_path">;
       transcripts: Table<{ recording_id: string; content: string }, "recording_id">;
       user_settings: Table<{ theme: ThemePreference | null; time_zone: string | null }>;
+      personal_habits: Table<{ title: string; starts_on: string; weekdays: number[]; archived_at: string | null }, "title" | "starts_on" | "weekdays">;
+      personal_habit_days: {
+        Row: { user_id: string; habit_id: string; day: string; outcome: "done" | "skipped"; created_at: string; updated_at: string };
+        Insert: { user_id?: string; habit_id: string; day: string; outcome: "done" | "skipped" };
+        Update: { outcome?: "done" | "skipped" }; Relationships: [];
+      };
+      personal_goals: Table<{
+        title: string; description: string; success_criteria: string; progress_notes: string;
+        status: "active" | "paused" | "completed"; priority: Task["priority"];
+        starts_on: string | null; target_on: string | null; completed_on: string | null;
+        task_id: string | null; milestone_id: string | null; milestone_project_id: string | null; archived_at: string | null;
+      }, "title">;
+      finance_entries: Table<{
+        scope: FinanceScope; direction: FinanceDirection; title: string; category: string; amount_minor: number;
+        currency: FinanceCurrency; entry_date: string; memo: string; archived_at: string | null;
+      }, "scope" | "direction" | "title" | "amount_minor" | "currency" | "entry_date">;
+      calendar_entries: Table<{ title: string; event_date: string }, "title" | "event_date">;
+      work_shifts: Table<{
+        title: string; time_zone: string; starts_at: string; ends_at: string; starts_on: string; ends_on: string;
+      }, "title" | "time_zone" | "starts_at" | "ends_at", "starts_on" | "ends_on">;
+      calendar_task_reminders: {
+        Row: { user_id: string; task_id: string; enabled: boolean };
+        Insert: { user_id?: string; task_id: string; enabled?: boolean };
+        Update: { enabled?: boolean }; Relationships: [];
+      };
+      calendar_task_acknowledgments: {
+        Row: { user_id: string; task_id: string; due_date: string; acknowledged_at: string };
+        Insert: { user_id?: string; task_id: string; due_date: string };
+        Update: never; Relationships: [];
+      };
     };
     Views: Record<never, never>;
     Functions: {
+      finance_month_totals: {
+        Args: { p_scope: FinanceScope; p_from: string; p_through: string };
+        Returns: { currency: FinanceCurrency; income_minor: string; expense_minor: string }[];
+      };
+      pending_calendar_task_reminders: {
+        Args: { p_through: string };
+        Returns: { task_id: string; title: string; due_date: string }[];
+      };
       apply_project_template: { Args: { p_project: string; p_template: string }; Returns: boolean };
       project_workspace_summary: { Args: { p_project: string }; Returns: ProjectWorkspaceSummary | null };
+      process_capture_item: {
+        Args: { p_capture: string; p_kind: "note" | "task"; p_existing?: string };
+        Returns: string | null;
+      };
       project_milestone_progress: { Args: { p_project: string }; Returns: { completed: number; total: number }[] };
       search_workspace_projects: {
         Args: { p_query: string };

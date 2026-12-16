@@ -6,7 +6,6 @@ import { ArrowUpRight, AudioLines, CalendarDays, CheckSquare, FileText, Folder, 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/fields";
 import { dateKey, useClock } from "@/components/workspace/client-utils";
-import { LuminousField } from "@/components/workspace/luminous-field";
 import { useWorkspace } from "@/components/workspace/session";
 import { SectionHeading, WorkspaceEmpty } from "@/components/workspace/shared";
 
@@ -21,17 +20,19 @@ export function Dashboard({ projects }: { projects: { items: { id: string; title
   const greeting = hour === undefined ? "Welcome" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const todayKey = now ? dateKey(now, timeZone) : "";
   const today = tasks.filter((task) => todayKey && task.date === todayKey && !task.completed);
+  const deadlineTasks = tasks.filter(({ date, completed }) => todayKey && date && date !== todayKey && !completed)
+    .sort((left, right) => left.date.localeCompare(right.date));
+  const overdue = deadlineTasks.filter(({ date }) => date < todayKey);
+  const upcoming = deadlineTasks.filter(({ date }) => date > todayKey).slice(0, 4);
   const readyRecordings = recordings.filter(({ status }) => status === "ready");
   const recentNotes = [...savedNotes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
 
   return (
     <div className="ws-page ws-dashboard">
       <section className="ws-welcome" aria-labelledby="welcome-title">
-        <LuminousField orbit />
         <div className="ws-welcome-inner">
           {now && <time className="ws-welcome-date" dateTime={todayKey}><CalendarDays size={14} aria-hidden="true" />{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone }).format(now)}</time>}
           <h1 id="welcome-title">{greeting}{name ? <span>, {name}.</span> : "."}</h1>
-          <p>Make a note, plan the next step, or capture a thought out loud.</p>
           <div className="ws-inline-actions ws-welcome-actions" role="group" aria-label="Quick capture">
           <Button loading={busy.includes("create-note")} onClick={async () => {
             const id = await createNote();
@@ -46,6 +47,26 @@ export function Dashboard({ projects }: { projects: { items: { id: string; title
 
       <h2 className="ws-overview-title">Workspace overview</h2>
       <div className="ws-overview">
+        <div className="ws-overview-column ws-overview-planning">
+        <section>
+          <SectionHeading title="Today’s tasks" href="/tasks" linkLabel="All tasks" count={today.length} />
+          {today.length ? <ul className="ws-rows">{today.slice(0, 4).map((task) => <li key={task.id}><label><Checkbox checked={task.completed} disabled={busy.includes(task.id)} onChange={() => toggleTask(task.id)} /><span>{task.title}</span></label></li>)}</ul>
+            : <WorkspaceEmpty icon={CheckSquare} title="Nothing due today">Tasks due today will appear here.</WorkspaceEmpty>}
+        </section>
+        <section>
+          <SectionHeading title="Deadlines" href="/calendar" linkLabel="Calendar" />
+          {overdue.length > 0 && <p className="ws-deadline-overdue">{overdue.length} overdue {overdue.length === 1 ? "task" : "tasks"}</p>}
+          {overdue.length || upcoming.length ? <ul className="ws-rows">{[...overdue.slice(0, 3), ...upcoming].map((task) => (
+            <li key={task.id}><Link href={`/tasks?id=${task.id}`}><CalendarDays size={17} aria-hidden="true" /><span>{task.title}</span><time className="ws-deadline-date" dateTime={task.date}>{task.date}</time></Link></li>
+          ))}</ul> : <WorkspaceEmpty icon={CalendarDays} title="No upcoming deadlines">Add a due date to see it here.</WorkspaceEmpty>}
+        </section>
+        <section>
+          <SectionHeading title="Active projects" href="/projects" linkLabel="All projects" count={projects?.count} />
+          {projects === null ? <p className="ws-inline-hint">Could not load the project summary.</p>
+            : projects.items.length ? <ul className="ws-rows">{projects.items.map((project) => <li key={project.id}><Link href={`/projects/${project.id}`}><Folder size={17} aria-hidden="true" /><span>{project.title}</span></Link></li>)}</ul>
+            : <WorkspaceEmpty icon={Folder} title="No active projects">Bring related notes and tasks together.</WorkspaceEmpty>}
+        </section>
+        </div>
         <div className="ws-overview-column">
         <section className="ws-overview-notes">
           <SectionHeading title="Recent notes" href="/notes" linkLabel="All notes" count={savedNotes.length} />
@@ -56,19 +77,6 @@ export function Dashboard({ projects }: { projects: { items: { id: string; title
           <SectionHeading title="Recent voice notes" href="/voice-notes" linkLabel="All recordings" count={readyRecordings.length} />
           {readyRecordings.length ? <ul className="ws-rows">{readyRecordings.slice(0, 3).map((recording) => <li key={recording.id}><Link href={`/voice-notes?id=${recording.id}`}><AudioLines size={17} aria-hidden="true" /><span>{recording.title}</span></Link></li>)}</ul>
             : <WorkspaceEmpty icon={AudioLines} title="No recordings yet">Record a voice note when typing can wait.</WorkspaceEmpty>}
-        </section>
-        </div>
-        <div className="ws-overview-column ws-overview-planning">
-        <section>
-          <SectionHeading title="Today’s tasks" href="/tasks" linkLabel="All tasks" count={today.length} />
-          {today.length ? <ul className="ws-rows">{today.slice(0, 4).map((task) => <li key={task.id}><label><Checkbox checked={task.completed} disabled={busy.includes(task.id)} onChange={() => toggleTask(task.id)} /><span>{task.title}</span></label></li>)}</ul>
-            : <WorkspaceEmpty icon={CheckSquare} title="Nothing due today">Tasks due today will appear here.</WorkspaceEmpty>}
-        </section>
-        <section>
-          <SectionHeading title="Active projects" href="/projects" linkLabel="All projects" count={projects?.count} />
-          {projects === null ? <p className="ws-inline-hint">Could not load the project summary.</p>
-            : projects.items.length ? <ul className="ws-rows">{projects.items.map((project) => <li key={project.id}><Link href={`/projects/${project.id}`}><Folder size={17} aria-hidden="true" /><span>{project.title}</span></Link></li>)}</ul>
-            : <WorkspaceEmpty icon={Folder} title="No active projects">Bring related notes and tasks together.</WorkspaceEmpty>}
         </section>
         </div>
       </div>

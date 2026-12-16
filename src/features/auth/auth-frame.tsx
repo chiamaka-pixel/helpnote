@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AppearanceSelect } from "@/components/appearance-select";
 import { BrandMark, Wordmark } from "@/components/brand";
-import { LuminousField } from "@/components/workspace/luminous-field";
 
 export function AuthFrame({ title, description, children, footer }: {
   title: string;
@@ -11,7 +10,6 @@ export function AuthFrame({ title, description, children, footer }: {
 }) {
   return (
     <main className="ws-auth" aria-labelledby="auth-title">
-      <LuminousField orbit />
       <div className="ws-auth-card">
         <div className="ws-brand"><BrandMark /><Wordmark /></div>
         <div className="ws-auth-heading">

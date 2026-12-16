@@ -22,6 +22,7 @@ function contentSecurityPolicy() {
 }
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,

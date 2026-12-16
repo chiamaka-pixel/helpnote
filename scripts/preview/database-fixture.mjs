@@ -1,0 +1,122 @@
+// Browser-only adapter. Fixed loopback PostgreSQL endpoint and synthetic Auth session.
+import { execFileSync } from "node:child_process";
+const owner = '53626148-a782-423b-bc99-94834e315125';
+const tables = new Set(['projects','project_milestones','tasks','project_entries','project_activity','project_template_applications',
+  'notes','categories','user_settings','capture_items','calendar_entries','calendar_task_reminders','calendar_task_acknowledgments',
+  'work_shifts','organizations','professional_contacts','contact_affiliations','personal_habits','personal_habit_days','personal_goals','finance_entries']);
+const fixtureTables = new Set(['recordings','transcripts']);
+const rpcNames = new Set(['search_workspace_projects','project_milestone_progress','project_workspace_summary','apply_project_template',
+  'process_capture_item','pending_calendar_task_reminders','finance_month_totals']);
+const defaultConflict = {
+  calendar_task_reminders: ['user_id','task_id'],
+  calendar_task_acknowledgments: ['user_id','task_id','due_date'],
+  contact_affiliations: ['user_id','contact_id','organization_id'],
+};
+const literal = value => value === null ? 'null' : "'" + (typeof value === 'object' ? JSON.stringify(value) : String(value)).replaceAll("'", "''") + "'";
+function columnLiteral(key, value) {
+  if (key === "weekdays" && Array.isArray(value)) {
+    if (!value.every((day) => Number.isInteger(day) && day >= 1 && day <= 7)) throw Error("Invalid fixture weekday array");
+    return literal("{" + value.join(",") + "}");
+  }
+  return literal(value);
+}
+const identifier = value => {
+  if (!/^[a-z_][a-z0-9_]*$/.test(value)) throw Error('Invalid fixture identifier');
+  return '"' + value + '"';
+};
+function query(statement) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.toUpperCase().startsWith('PG')));
+  env.PGCLIENTENCODING = 'UTF8';
+  const claims = literal(JSON.stringify({ sub: owner, app_metadata: { helpnote_owner: true } }));
+  const out = execFileSync('psql', ['-X','-qAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','55442',
+    '-U','postgres','-d','helpnote_projects_fixture','-c','set role authenticated; set request.jwt.claims = '+claims+'; '+statement],
+    { encoding:'utf8', env, windowsHide:true, timeout:10000 }).trim();
+  return out ? JSON.parse(out) : null;
+}
+const array = statement => query("select coalesce(json_agg(t), '[]') from (" + statement + ") t");
+const fixtureRows = table => {
+  if (!fixtureTables.has(table)) throw Error('Invalid fixture seed table');
+  return array('select * from public.' + identifier(table));
+};
+async function route(req, res, url, request, json) {
+  const table = url.pathname.split('/').at(-1);
+  if (url.pathname.includes('/rpc/')) {
+    const body = await request().json();
+    if (table === 'search_workspace_projects') return json(res, 200, array('select * from public.search_workspace_projects('+literal(body.p_query)+')'));
+    if (table === 'project_milestone_progress') return json(res, 200, array('select * from public.project_milestone_progress('+literal(body.p_project)+')'));
+    if (table === 'project_workspace_summary') return json(res, 200, query('select public.project_workspace_summary('+literal(body.p_project)+')'));
+    if (table === 'apply_project_template') return json(res, 200, query('select to_json(public.apply_project_template('+literal(body.p_project)+','+literal(body.p_template)+'))'));
+    if (table === 'process_capture_item') return json(res, 200, query('select to_json(public.process_capture_item('
+      +literal(body.p_capture)+','+literal(body.p_kind)+','+literal(body.p_existing ?? null)+'))'));
+    if (table === 'pending_calendar_task_reminders') return json(res, 200, array('select * from public.pending_calendar_task_reminders('+literal(body.p_through)+')'));
+    if (table === 'finance_month_totals') return json(res, 200, array('select * from public.finance_month_totals('+
+      literal(body.p_scope)+','+literal(body.p_from)+','+literal(body.p_through)+')'));
+    return json(res, 404, { code:'unknown_rpc' });
+  }
+  if (!tables.has(table)) return json(res, 404);
+  const params = url.searchParams;
+  const where = [];
+  for (const [key,value] of params) {
+    if (['select','order','on_conflict','offset','limit'].includes(key)) continue;
+    if (key === 'or') {
+      const match = /^\(board_status\.eq\.(backlog|done),and\(board_status\.is\.null,status\.eq\.(open|completed)\)\)$/.exec(value);
+      if (!match) throw Error('Unsupported fixture OR');
+      where.push('(board_status = '+literal(match[1])+' or (board_status is null and status = '+literal(match[2])+'))');
+      continue;
+    }
+    const col = identifier(key);
+    if (value.startsWith('eq.')) where.push(col+' = '+literal(value.slice(3)));
+    else if (value.startsWith('neq.')) where.push(col+' <> '+literal(value.slice(4)));
+    else if (value.startsWith('gte.')) where.push(col+' >= '+literal(value.slice(4)));
+    else if (value.startsWith('lte.')) where.push(col+' <= '+literal(value.slice(4)));
+    else if (value.startsWith('lt.')) where.push(col+' < '+literal(value.slice(3)));
+    else if (value.startsWith('ilike.')) where.push(col+' ilike '+literal(value.slice(6)));
+    else if (value === 'not.is.null') where.push(col+' is not null');
+    else if (value === 'is.null') where.push(col+' is null');
+    else if (value.startsWith('in.(')) where.push(col+' in ('+value.slice(4,-1).split(',').map(literal).join(',')+')');
+    else if (value.startsWith('fts(simple).')) where.push(col+" @@ to_tsquery('simple', "+literal(value.slice(12))+')');
+    else throw Error('Unsupported fixture filter '+key);
+  }
+  const filter = where.length ? ' where '+where.join(' and ') : '';
+  const selected = params.get('select') ?? '*';
+  const fields = selected === '*' ? '*' : selected.split(',').map(identifier).join(',');
+  const order = params.get('order')?.split(',').map(value => {
+    const [name,direction,nulls] = value.split('.');
+    return identifier(name)+(direction==='desc'?' desc':' asc')+(nulls==='nullslast'?' nulls last':'');
+  }).join(',');
+  const relation = 'public.'+identifier(table);
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const offset = Number(params.get('offset') ?? 0);
+    const limit = Number(params.get('limit') ?? 1000);
+    if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(limit)) throw Error('Invalid fixture range');
+    if (req.headers.prefer?.includes('count=exact')) res.setHeader('content-range','*/'+query('select count(*) from '+relation+filter));
+    if (req.method === 'HEAD') return json(res, 200);
+    const rows = array('select '+fields+' from '+relation+filter+(order?' order by '+order:'')+' limit '+limit+' offset '+offset);
+    return json(res, 200, req.headers.accept?.startsWith('application/vnd.pgrst.object') ? rows[0] : rows);
+  }
+  let sql;
+  if (req.method === 'DELETE') {
+    if (!where.length) throw Error('Missing row filter');
+    sql = 'delete from '+relation+filter;
+  } else {
+    const body = Object.entries(await request().json());
+    if (req.method === 'POST') {
+      const preference = req.headers.prefer ?? '';
+      sql = 'insert into '+relation+' ('+body.map(([key])=>identifier(key)).join(',')+') values ('+
+        body.map(([key,value])=>columnLiteral(key,value)).join(',')+')';
+      if (preference.includes('resolution=')) {
+        const conflict = params.get('on_conflict')?.split(',') ?? defaultConflict[table] ?? ['id'];
+        const changes = body.filter(([key])=>!conflict.includes(key)).map(([key])=>identifier(key)+'=excluded.'+identifier(key));
+        sql += ' on conflict ('+conflict.map(identifier).join(',')+') ';
+        sql += preference.includes('resolution=merge-duplicates') && changes.length
+          ? 'do update set '+changes.join(',') : 'do nothing';
+      }
+    }
+    else if (req.method === 'PATCH' && where.length) sql='update '+relation+' set '+body.map(([key,value])=>identifier(key)+'='+columnLiteral(key,value)).join(',')+filter;
+    else return json(res,405);
+  }
+  const rows = query("with t as ("+sql+" returning "+fields+") select coalesce(json_agg(t), '[]') from t");
+  return req.headers.prefer?.includes('return=representation')
+    ? json(res,200,req.headers.accept?.startsWith('application/vnd.pgrst.object') ? rows[0] : rows) : json(res,204);
+}
+export { route, fixtureRows, tables, rpcNames };

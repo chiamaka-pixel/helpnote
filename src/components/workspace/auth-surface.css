@@ -1,0 +1,29 @@
+.ws-auth {
+  min-block-size: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--page-gutter);
+  background: radial-gradient(ellipse 45rem 26rem at 50% 0, color-mix(in srgb, var(--primary) 16%, transparent), transparent), var(--canvas);
+}
+
+.ws-auth-card {
+  display: grid;
+  gap: var(--space-6);
+  inline-size: min(100%, 27rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+}
+
+.ws-auth-card > .ws-brand { min-block-size: auto; }
+.ws-auth-heading h1 { font-size: var(--type-page); font-weight: 630; letter-spacing: var(--tracking-heading); line-height: 1.2; }
+.ws-auth-heading p { margin-block-start: .45rem; color: var(--text-secondary); font-size: var(--type-secondary); }
+.ws-auth-card .ws-form { margin: 0; padding: 0; border: 0; background: none; gap: var(--space-4); }
+.ws-auth-card .ws-form > .hn-button { margin-block-start: var(--space-1); }
+.ws-auth-footer { border-block-start: 1px solid var(--border); padding-block-start: var(--space-4); font-size: var(--type-secondary); }
+.ws-auth-footer a { color: var(--text-secondary); text-decoration: underline; text-underline-offset: .25em; }
+.ws-auth-footer a:hover { color: var(--text); }
+.ws-auth-theme { width: 8rem; }
