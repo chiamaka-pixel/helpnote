@@ -22,6 +22,8 @@ const workspaces: Record<WorkspaceKey, Destination & { groups: NavigationGroup[]
     groups: [
       { label: "Plan", links: [
         { href: "/", label: "Overview", icon: Home },
+        { href: "/planner", label: "Daily planner", icon: CalendarDays },
+        { href: "/review", label: "Weekly review", icon: BookOpen },
         { href: "/calendar", label: "Calendar", icon: CalendarDays },
         { href: "/tasks", label: "Tasks", icon: CheckSquare },
         { href: "/shifts", label: "Work schedules", icon: Clock },
