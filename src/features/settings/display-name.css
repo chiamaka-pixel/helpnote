@@ -1,0 +1,17 @@
+.hn-display-name-form { min-inline-size: 0; }
+.hn-display-name-preview {
+  display: grid;
+  gap: .35rem;
+  padding: .85rem 1rem;
+  margin-block: .25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-inline-size: 0;
+}
+.hn-display-name-preview strong {
+  font-size: 1.1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.hn-display-name-form .ws-inline-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

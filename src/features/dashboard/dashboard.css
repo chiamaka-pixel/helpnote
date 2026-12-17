@@ -481,3 +481,7 @@
 .pd-habit-controls button:disabled {
   opacity: .55;
 }
+
+/* Editable account display name */
+.pd-greeting > div { min-inline-size: 0; }
+.pd-greeting h1 { overflow-wrap: anywhere; }

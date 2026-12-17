@@ -7,6 +7,7 @@ import { FieldDescription, FormLabel, TextInput } from "@/components/ui/fields";
 import { useWorkspace } from "@/components/workspace/session";
 import { PageIntro } from "@/components/workspace/shared";
 import { LogoutForm } from "@/features/auth/auth-forms";
+import { DisplayNameSettings } from "./display-name-settings";
 
 export function SettingsWorkspace() {
   const { email, preferences, updatePreferences, saves, hasPendingWork } = useWorkspace();
@@ -30,6 +31,7 @@ export function SettingsWorkspace() {
     <div className="ws-page ws-settings-page">
       <PageIntro title="Settings" description="Manage your account and workspace preferences." />
       <div className="ws-settings-panel">
+      <DisplayNameSettings />
       <section className="ws-settings-section" aria-labelledby="appearance-title">
         <div><h2 id="appearance-title">Appearance</h2><p>Choose a theme for your workspace.</p></div>
         <AppearanceSelect className="ws-sidebar-theme ws-settings-appearance" onPreferenceChange={(theme) => updatePreferences({ theme })} />
