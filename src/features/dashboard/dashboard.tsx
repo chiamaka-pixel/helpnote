@@ -51,7 +51,7 @@ export function Dashboard({ projects, personal }: Props) {
   const router = useRouter();
 
   const {
-    email, savedNotes, tasks, recordings,
+    displayName, savedNotes, tasks, recordings,
     createNote, toggleTask, busy, preferences
   } = useWorkspace();
 
@@ -64,11 +64,7 @@ export function Dashboard({ projects, personal }: Props) {
       }).format(now))
     : undefined;
 
-  const firstName = email.split("@")[0]
-    ?.match(/^[\p{L}][\p{L}\p{M}'-]*/u)?.[0];
-
-  const name = firstName &&
-    firstName[0].toLocaleUpperCase() + firstName.slice(1);
+  const name = displayName.name;
 
   const greeting = hour === undefined ? "Welcome"
     : hour < 12 ? "Good morning"
