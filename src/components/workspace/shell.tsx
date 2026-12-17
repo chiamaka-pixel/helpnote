@@ -13,7 +13,7 @@ import type { WorkspaceData } from "./model";
 import { WorkspaceProvider, useWorkspace } from "./session";
 
 type Destination = { href: string; label: string; icon: LucideIcon };
-type WorkspaceKey = "personal" | "career" | "studio";
+type WorkspaceKey = "personal" | "career" | "education" | "studio";
 type NavigationGroup = { label: string; links: Destination[] };
 
 const workspaces: Record<WorkspaceKey, Destination & { groups: NavigationGroup[] }> = {
@@ -47,7 +47,22 @@ const workspaces: Record<WorkspaceKey, Destination & { groups: NavigationGroup[]
     href: "/career", label: "Career & Growth", icon: BriefcaseBusiness,
     groups: [{ label: "Career", links: [
       { href: "/career", label: "Career overview", icon: BriefcaseBusiness },
+      { href: "/career/jobs", label: "Job Tracker", icon: BriefcaseBusiness },
+      { href: "/career/profile", label: "Professional profile", icon: UserRound },
+      { href: "/career/cv", label: "CV Studio", icon: FileText },
+      { href: "/career/events", label: "Tech events & hackathons", icon: CalendarDays },
+      { href: "/career/jobs/activity?view=outreach", label: "Outreach", icon: BriefcaseBusiness },
+      { href: "/career/jobs/activity?view=interviews", label: "Interviews", icon: BriefcaseBusiness },
       { href: "/career/people", label: "Organizations & contacts", icon: Users },
+    ] }],
+  },
+  education: {
+    href: "/career/education",
+    label: "Education & Learning",
+    icon: BookOpen,
+    groups: [{ label: "Education", links: [
+      { href: "/career/education", label: "Education & SIWES", icon: BookOpen },
+      { href: "/career/toolkit", label: "Developer Toolkit", icon: FileText },
     ] }],
   },
   studio: {
@@ -55,12 +70,14 @@ const workspaces: Record<WorkspaceKey, Destination & { groups: NavigationGroup[]
     groups: [{ label: "Studio", links: [
       { href: "/studio", label: "Studio overview", icon: Home },
       { href: "/projects", label: "Projects", icon: Folder },
+      { href: "/studio/freelance", label: "Freelance & clients", icon: BriefcaseBusiness },
+      { href: "/studio/invoices", label: "Finance & invoicing", icon: Banknote },
       { href: "/studio/finance", label: "Business finance", icon: Banknote },
     ] }],
   },
 };
 
-const workspaceKeys: WorkspaceKey[] = ["personal", "career", "studio"];
+const workspaceKeys: WorkspaceKey[] = ["personal", "career", "education", "studio"];
 const sharedLinks: Destination[] = [
   { href: "/search", label: "Search", icon: Search },
   { href: "/settings", label: "Settings", icon: Settings },
@@ -93,6 +110,7 @@ function matchesRoute(pathname: string, href: string) {
 
 function routeWorkspace(pathname: string): WorkspaceKey | undefined {
   if (matchesRoute(pathname, "/projects") || matchesRoute(pathname, "/studio")) return "studio";
+  if (matchesRoute(pathname, "/career/education") || matchesRoute(pathname, "/career/toolkit")) return "education";
   if (matchesRoute(pathname, "/career")) return "career";
   if (["/search", "/settings", "/capture"].includes(pathname)) return undefined;
   return "personal";
@@ -148,7 +166,7 @@ function Shell({ children }: { children: ReactNode }) {
   const collapsed = useSyncExternalStore(subscribeToPreferences, () => readPreference(sidebarPreference) === "closed", () => false);
   const lastWorkspace = useSyncExternalStore(subscribeToPreferences, () => readPreference(workspacePreference), () => null);
   const detectedWorkspace = routeWorkspace(pathname);
-  const workspaceKey = detectedWorkspace ?? (lastWorkspace === "career" || lastWorkspace === "studio" ? lastWorkspace : "personal");
+  const workspaceKey = detectedWorkspace ?? (lastWorkspace === "career" || lastWorkspace === "education" || lastWorkspace === "studio" ? lastWorkspace : "personal");
   const workspace = workspaces[workspaceKey];
   const current = [...sharedLinks, ...workspace.groups.flatMap(({ links }) => links), ...workspaces.personal.groups.flatMap(({ links }) => links)]
     .filter(({ href }) => matchesRoute(pathname, href))

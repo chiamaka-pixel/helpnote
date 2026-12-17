@@ -245,6 +245,13 @@ export function Dashboard({ projects, personal }: Props) {
           </div>
 
           <div className="pd-subsection">
+            <h3><CalendarDays size={16} /> Linked commitments</h3>
+            {current?.linkedDatesToday==null?<Empty>Linked dates unavailable.</Empty>:current.linkedDatesToday.length?
+              <ul className="pd-rows">{current.linkedDatesToday.slice(0,4).map(item=><li key={item.key}><Link href={item.href} prefetch={false}>{item.title} · {item.label}</Link></li>)}</ul>:
+              <Empty>No additional linked commitments today.</Empty>}
+            <Link href="/calendar">Open shared calendar</Link>
+          </div>
+          <div className="pd-subsection">
             <h3><Clock size={16} /> Work schedule</h3>
             {current?.shifts == null
               ? <Empty>Work schedule unavailable.</Empty>

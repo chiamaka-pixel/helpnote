@@ -21,6 +21,9 @@ import {
   CalendarRefresh,
 } from "@/features/calendar/calendar-controls";
 import "@/features/planner/planner.css";
+import { addCalendarDays } from "@/features/calendar/calendar-model";
+import { loadSharedDates } from "@/features/integration/integration-data";
+import { SharedDatesPanel } from "@/features/integration/shared-dates-panel";
 
 export const metadata = {
   title: "Reminders | HelpNote",
@@ -46,6 +49,9 @@ async function ReminderContent() {
   const zone = await calendarTimeZone(session);
   const now = new Date();
   const today = calendarToday(now, zone);
+  const shared = await loadSharedDates(session,today,addCalendarDays(today,30)??today,zone).catch(()=>null);
+  const sharedPanel = <SharedDatesPanel items={shared?.items??null} limited={shared?.limited} description="Upcoming source dates for the next 30 days. They are not enabled reminders; open the source to manage it or create a task." />;
+
 
   const subscriptions = await client
     .from("calendar_task_reminders")
@@ -72,6 +78,7 @@ async function ReminderContent() {
       <WorkspaceEmpty icon={Bell} title="No enabled reminders">
         Enable a task reminder from your calendar.
       </WorkspaceEmpty>
+      {sharedPanel}
       <Link href="/calendar" className="hn-button"
         data-variant="outline">Open calendar</Link>
     </div>;
@@ -243,6 +250,7 @@ async function ReminderContent() {
       })}
     </div>
 
+    {sharedPanel}
     <Link href="/calendar" className="hn-button"
       data-variant="outline">Manage calendar reminders</Link>
   </div>;

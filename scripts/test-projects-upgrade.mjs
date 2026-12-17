@@ -102,6 +102,12 @@ try {
       ["20261213002100_advanced_reminders.sql", "advanced_reminders.sql"],
       ["20261213002200_recurrence_lifecycle.sql", "recurrence_lifecycle.sql"],
       ["20261213002300_career_jobs.sql", "career_jobs.sql"],
+      ["20261213002400_career_profile_documents.sql", "career_profile_documents.sql"],
+      ["20261213002500_career_events.sql", "career_events.sql"],
+      ["20261213002600_education_toolkit.sql", "education_toolkit.sql"],
+      ["20261213002700_freelance.sql", "freelance.sql"],
+      ["20261213002800_advanced_finance_invoices.sql", "advanced_finance_invoices.sql"],
+      ["20261213002900_workspace_integration.sql", "workspace_integration.sql"],
     ];
     for (const [migration, suite] of workspaceSuites) {
       if (!migrations.includes(migration)) continue;

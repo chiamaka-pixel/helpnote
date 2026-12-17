@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Folder, Plus } from "lucide-react";
 import { SectionHeading, WorkspaceEmpty, WorkspaceLoading } from "@/components/workspace/shared";
 import { projectSummary } from "@/features/projects/project-data";
+import { IntegrationCards } from "@/features/integration/integration-cards";
 
 export const metadata: Metadata = { title: "Business & Software Studio · HelpNote" };
 
@@ -12,9 +13,10 @@ async function StudioOverview() {
   return (
     <div className="ws-page">
       <header className="ws-page-intro">
-        <div><h1>Business &amp; Software Studio</h1><p>Manage software projects, their milestones, and technical records.</p></div>
+        <div><h1>Business &amp; Software Studio</h1><p>Manage software projects, clients, engagements, and invoices.</p></div>
         <Link className="hn-button" href="/projects/new"><Plus aria-hidden="true" />New project</Link>
       </header>
+      <Suspense fallback={<WorkspaceLoading />}><IntegrationCards area="studio" /></Suspense>
       <div className="ws-overview">
         <section>
           <SectionHeading title="Active projects" href="/projects" linkLabel="All projects" count={projects?.count} />

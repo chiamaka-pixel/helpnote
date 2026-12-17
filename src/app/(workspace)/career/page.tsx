@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/feedback";
 import { PageIntro, WorkspaceLoading } from "@/components/workspace/shared";
 import { directoryOverview, directorySession } from "@/features/career/directory-data";
 import "@/features/career/career.css";
+import { IntegrationCards } from "@/features/integration/integration-cards";
 
 export const metadata = { title: "Career & Growth · HelpNote" };
 
@@ -13,7 +14,8 @@ async function CareerOverview() {
   if (!session) redirect("/login");
   const overview = await directoryOverview(session).catch(() => null);
   return <div className="ws-page">
-    <PageIntro title="Career & Growth" description="Keep your organizations and professional contacts together." />
+    <PageIntro title="Career & Growth" description="Track applications, opportunities, your professional profile, and CV documents." />
+    <Suspense fallback={<WorkspaceLoading />}><IntegrationCards area="career" /></Suspense>
     {overview ? <div className="ws-career-cards">
       <Link className="ws-surface ws-career-card" href="/career/people?kind=contacts">
         <span>Active professional contacts</span><strong>{overview.contacts}</strong>

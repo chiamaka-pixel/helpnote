@@ -62,6 +62,8 @@ export async function loadPersonalDashboard() {
         )
       : null,
 
+    linkedDatesToday:calendar?.sharedDates?.filter(item=>item.day===today)??(calendar?.sharedDates===null||!calendar?null:[]),
+
     shifts: calendar?.shifts
       ? calendar.shifts.filter(
           (shift) =>

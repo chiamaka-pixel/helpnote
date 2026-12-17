@@ -82,6 +82,7 @@ export function CalendarMonth({ selected, today, data }: Props) {
           ) ?? [];
 
           const labels = [
+            ...(data?.sharedDates??[]).filter(item=>item.day===date).map(item=>({key:item.key,title:item.title,kind:"event"})),
             ...tasks.map((task) => ({
               key: "task-" + task.id,
               title: task.title,
@@ -108,7 +109,7 @@ export function CalendarMonth({ selected, today, data }: Props) {
               aria-label={
                 calendarLabel(date) +
                 (data
-                  ? `, ${tasks.length} tasks, ${events.length} events` +
+                  ? `, ${tasks.length} tasks, ${events.length} calendar events, ${data.sharedDates?.filter(item=>item.day===date).length??0} linked dates` +
                     (data.shifts ? `, ${shifts.length} shifts` : "")
                   : ", records unavailable")
               }
@@ -140,6 +141,7 @@ export function CalendarMonth({ selected, today, data }: Props) {
       <div className="hn-month-legend">
         <span data-kind="task"><i /> Tasks</span>
         <span data-kind="event"><i /> Events</span>
+        <span data-kind="event"><i /> Linked deadlines</span>
         <span data-kind="shift"><i /> Work shifts</span>
       </div>
 
@@ -154,6 +156,7 @@ export function CalendarMonth({ selected, today, data }: Props) {
           Work shift indicators are temporarily unavailable.
         </p>
       )}
+      {data && data.sharedDates===null && <p className="hn-calendar-note" role="status">Linked dates are temporarily unavailable.</p>}
 
       {data?.limited && (
         <p className="hn-calendar-note">

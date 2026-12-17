@@ -24,13 +24,14 @@ export function CalendarPage({ data, month, saved, adding }: {
   saved: boolean;
   adding: boolean;
 }) {
-  const { start, end, today, zone, entries, tasks, reminders, shifts, agendaLimited, remindersLimited, enabledTaskIds } = data;
+  const { start, end, today, zone, entries, tasks, reminders, shifts, agendaLimited, remindersLimited, enabledTaskIds, sharedDates, sharedLimited } = data;
   const earlier = addCalendarDays(start, -agendaDays);
   const later = addCalendarDays(start, agendaDays);
   const days = Array.from(new Set([
     start,
     ...tasks.flatMap((task) => task.due_date ? [task.due_date] : []),
     ...entries.map(({ event_date }) => event_date),
+    ...(sharedDates??[]).map(item=>item.day),
     ...Array.from({ length: agendaDays }, (_, index) => addCalendarDays(start, index))
       .filter((day): day is string => day !== null && Boolean(shifts?.some((shift) => shift.starts_on <= day && day <= shift.ends_on))),
   ])).sort();
@@ -76,10 +77,12 @@ export function CalendarPage({ data, month, saved, adding }: {
       {shifts === null && <Alert tone="warning" title="Work schedules could not load.">
         <Link href={shiftHref(start)}>Open work schedules</Link>
       </Alert>}
+      {sharedDates===null&&<Alert tone="warning" title="Linked workspace dates could not load." />}
       {days.map((day) => <section className="hn-calendar-day" key={day}>
         <h3><time dateTime={day}>{calendarLabel(day)}</time></h3>
         {!tasks.some((task) => task.due_date === day) &&
           !entries.some((entry) => entry.event_date === day) &&
+          !sharedDates?.some(item=>item.day===day) &&
           !shifts?.some((shift) => shift.starts_on <= day && day <= shift.ends_on) &&
           <p className="hn-calendar-note">Nothing scheduled for this date.</p>}
         <ul className="hn-calendar-list">
@@ -104,6 +107,10 @@ export function CalendarPage({ data, month, saved, adding }: {
                 label={"Remove " + entry.title}>Remove entry</CalendarControl>
             </details>
           </li>)}
+          {sharedDates?.filter(item=>item.day===day).map(item=><li className="hn-calendar-item" key={item.key}>
+            <div><Link href={item.href} prefetch={false}>{item.title}</Link><p>{item.label}</p></div>
+            <Badge>Linked date</Badge>
+          </li>)}
           {shifts?.filter((shift) => shift.starts_on <= day && day <= shift.ends_on).map((shift) => <li key={shift.id} className="hn-calendar-item">
             <div>
               <Link href={shiftHref(shift.starts_on)}>{shift.title}</Link>
@@ -114,7 +121,7 @@ export function CalendarPage({ data, month, saved, adding }: {
         </ul>
       </section>)}
 
-      {agendaLimited && <p className="hn-calendar-note">Some items are hidden. Choose a later starting date to see more.</p>}
+      {(agendaLimited || sharedLimited) && <p className="hn-calendar-note">Some items are hidden. Choose a later starting date to see more.</p>}
     </section>
   </div>;
 }

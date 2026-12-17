@@ -1,0 +1,9 @@
+.hn-fl-tabs { display:flex;flex-wrap:wrap;gap:8px }
+.hn-fl-tabs a,.hn-freelance a.hn-button { text-decoration:none }
+.hn-fl-title { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px }
+.hn-fl-title h2 { overflow-wrap:anywhere; min-width:0 }
+.hn-fl-status { font-size:13px;color:inherit;opacity:.85 }
+.hn-fl-evidence { white-space:pre-wrap;overflow-wrap:anywhere }
+.hn-fl-decision { border:1px solid var(--border,#7775);border-radius:10px;margin-top:10px }
+.hn-fl-row:hover { border-color:#a78bfa }
+.hn-fl-row:focus-visible,.hn-fl-tabs a:focus-visible { outline:2px solid #a78bfa;outline-offset:2px }

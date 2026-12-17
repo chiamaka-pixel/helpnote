@@ -1,6 +1,7 @@
 import "server-only";
 
-import { calendarSession } from "./calendar-data";
+import { calendarSession, calendarTimeZone } from "./calendar-data";
+import { loadSharedDates } from "@/features/integration/integration-data";
 import { loadShifts } from "./shift-data";
 import { monthBounds } from "./month-model";
 
@@ -17,7 +18,7 @@ export async function loadCalendarMonth(
   const { client, owner } = session;
   const { start, end } = monthBounds(selected);
 
-  const [tasks, events, shifts] = await Promise.all([
+  const [tasks, events, shifts, shared] = await Promise.all([
     client.from("tasks")
       .select("id,title,status,due_date")
       .eq("user_id", owner)
@@ -36,7 +37,8 @@ export async function loadCalendarMonth(
       .order("id")
       .limit(monthLimit + 1),
 
-    loadShifts(session, start, end).catch(() => null)
+    loadShifts(session, start, end).catch(() => null),
+    calendarTimeZone(session).then(zone=>loadSharedDates(session,start,end,zone)).catch(()=>null)
   ]);
 
   if (tasks.error || events.error) {
@@ -50,7 +52,8 @@ export async function loadCalendarMonth(
     tasks: taskRows.slice(0, monthLimit),
     events: eventRows.slice(0, monthLimit),
     shifts: shifts?.slice(0, monthLimit) ?? null,
-    limited: taskRows.length > monthLimit ||
+    sharedDates:shared?.items??null,
+    limited: Boolean(shared?.limited) || taskRows.length > monthLimit ||
       eventRows.length > monthLimit ||
       (shifts?.length ?? 0) > 100
   };

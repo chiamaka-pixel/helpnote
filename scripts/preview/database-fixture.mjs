@@ -7,10 +7,15 @@ const tables = new Set(['projects','project_milestones','tasks','project_entries
   'task_recurrence_rules','shift_rotation_rules',
   'task_recurrence_exceptions','shift_rotation_exceptions',
     'job_categories','job_opportunities','job_applications',
-    'job_application_history','job_outreach','job_interviews']);
+    'job_application_history','job_outreach','job_interviews',
+  'career_profiles','career_profile_items','career_document_drafts','career_document_versions','career_document_submissions',
+  'career_events','career_event_history','career_event_members','career_event_tasks','career_event_sources',
+  'education_terms','education_courses','education_activities','education_placements','education_logbook','developer_learning','developer_snippets',
+  'freelance_clients','freelance_engagements','freelance_documents','freelance_activities',
+  'finance_invoices','finance_invoice_payments','finance_invoice_counters']);
 const fixtureTables = new Set(['recordings','transcripts']);
 const rpcNames = new Set(['search_workspace_projects','project_milestone_progress','project_workspace_summary','apply_project_template',
-  'process_capture_item','pending_calendar_task_reminders','finance_month_totals']);
+  'process_capture_item','pending_calendar_task_reminders','finance_month_totals', 'sync_career_event_task', 'sync_education_activity_task', 'sync_freelance_activity_task', 'issue_finance_invoice', 'link_finance_invoice_payment', 'record_finance_invoice_payment', 'unlink_finance_invoice_payment', 'void_finance_invoice', 'sync_finance_invoice_reminder', 'finance_invoice_snapshot', 'finance_advanced_report', 'helpnote_integration_search', 'helpnote_integration_dates', 'helpnote_integration_summary']);
 const defaultConflict = {
   calendar_task_reminders: ['user_id','task_id'],
   calendar_task_acknowledgments: ['user_id','task_id','due_date'],
@@ -57,6 +62,20 @@ async function route(req, res, url, request, json) {
     if (table === 'pending_calendar_task_reminders') return json(res, 200, array('select * from public.pending_calendar_task_reminders('+literal(body.p_through)+')'));
     if (table === 'finance_month_totals') return json(res, 200, array('select * from public.finance_month_totals('+
       literal(body.p_scope)+','+literal(body.p_from)+','+literal(body.p_through)+')'));
+    if (table === 'sync_career_event_task') return json(res, 200, query('select to_json(public.sync_career_event_task('+literal(body.p_event)+','+literal(body.p_purpose)+'))'));
+    if (table === 'sync_education_activity_task') return json(res, 200, query('select to_json(public.sync_education_activity_task('+literal(body.p_activity)+'))'));
+    if (table === 'sync_freelance_activity_task') return json(res, 200, query('select to_json(public.sync_freelance_activity_task('+literal(body.p_activity)+'))'));
+    if (table === 'issue_finance_invoice') return json(res, 200, query('select to_json(public.issue_finance_invoice('+literal(body.p_invoice) + ',' + literal(body.p_version) + ',' + literal(body.p_issued)+'))'));
+    if (table === 'link_finance_invoice_payment') return json(res, 200, query('select to_json(public.link_finance_invoice_payment('+literal(body.p_invoice) + ',' + literal(body.p_entry)+'))'));
+    if (table === 'record_finance_invoice_payment') return json(res, 200, query('select to_json(public.record_finance_invoice_payment('+literal(body.p_invoice) + ',' + literal(body.p_request) + ',' + literal(body.p_amount) + ',' + literal(body.p_received) + ',' + literal(body.p_reference)+'))'));
+    if (table === 'unlink_finance_invoice_payment') return json(res, 200, query('select to_json(public.unlink_finance_invoice_payment('+literal(body.p_invoice) + ',' + literal(body.p_payment)+'))'));
+    if (table === 'void_finance_invoice') return json(res, 200, query('select to_json(public.void_finance_invoice('+literal(body.p_invoice) + ',' + literal(body.p_version) + ',' + literal(body.p_reason)+'))'));
+    if (table === 'sync_finance_invoice_reminder') return json(res, 200, query('select to_json(public.sync_finance_invoice_reminder('+literal(body.p_invoice)+'))'));
+    if (table === 'finance_invoice_snapshot') return json(res, 200, query('select to_json(public.finance_invoice_snapshot('+literal(body.p_invoice)+'))'));
+    if (table === 'finance_advanced_report') return json(res, 200, query('select to_json(public.finance_advanced_report('+literal(body.p_from) + ',' + literal(body.p_through) + ',' + literal(body.p_today)+'))'));
+    if (table === 'helpnote_integration_search') return json(res,200,array('select * from public.helpnote_integration_search('+literal(body.p_query)+','+literal(body.p_scope)+')'));
+    if (table === 'helpnote_integration_dates') return json(res,200,array('select * from public.helpnote_integration_dates('+literal(body.p_from)+','+literal(body.p_through)+','+literal(body.p_zone)+')'));
+    if (table === 'helpnote_integration_summary') return json(res,200,array('select * from public.helpnote_integration_summary()'));
     return json(res, 404, { code:'unknown_rpc' });
   }
   if (!tables.has(table)) return json(res, 404);
