@@ -4,7 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { WorkspaceData } from "./model";
 import { useWorkspaceData } from "./use-workspace-data";
 
-export { priorities, projectStatuses, type Note, type Project, type Task } from "./model";
+export { priorities, type Note, type Task } from "./model";
 
 const WorkspaceContext = createContext<ReturnType<typeof useWorkspaceData> | null>(null);
 

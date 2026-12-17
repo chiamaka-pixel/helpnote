@@ -1,0 +1,483 @@
+.pd-dashboard {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  display: grid;
+  gap: 22px;
+  padding-bottom: 32px;
+}
+
+.pd-greeting {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pd-eyebrow {
+  font-family: var(--font-data);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--brand-accent);
+  margin-bottom: 7px;
+}
+
+.pd-greeting h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+
+.pd-greeting p:not(.pd-eyebrow),
+.pd-capture p:not(.pd-eyebrow) {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.pd-date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pd-capture {
+  padding: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: linear-gradient(
+    115deg, var(--brand-tint), var(--surface)
+  );
+}
+
+.pd-capture-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pd-capture h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  margin-bottom: 4px;
+}
+
+.pd-capture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.pd-inbox-link,
+.pd-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand-accent);
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 32px;
+}
+
+.pd-inbox-link:hover,
+.pd-add-link:hover {
+  text-decoration: underline;
+}
+
+.pd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pd-panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 18px;
+}
+
+.pd-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pd-panel-heading h2 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+.pd-panel-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--brand-accent);
+}
+
+.pd-panel-heading a:hover {
+  text-decoration: underline;
+}
+
+.pd-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pd-progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--elevated);
+  margin: 10px 0;
+  accent-color: var(--primary);
+}
+
+.pd-progress::-webkit-progress-bar {
+  background: var(--elevated);
+}
+
+.pd-progress::-webkit-progress-value {
+  background: var(--brand-gradient);
+  border-radius: 10px;
+}
+
+.pd-progress::-moz-progress-bar {
+  background: var(--primary);
+}
+
+.pd-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pd-rows li {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.pd-rows li:last-child {
+  border-bottom: 0;
+}
+
+.pd-task,
+.pd-simple-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.pd-simple-row svg {
+  color: var(--brand-accent);
+  flex-shrink: 0;
+}
+
+.pd-done {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.pd-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 12px 0;
+  line-height: 1.6;
+}
+
+.pd-subsection {
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.pd-subsection h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pd-subsection h3 svg {
+  color: var(--brand-blue);
+}
+
+.pd-habit-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 9px;
+  background: var(--brand-tint);
+  color: var(--brand-accent);
+  margin-bottom: 8px;
+}
+
+.pd-habit-summary strong {
+  display: block;
+  font-size: 24px;
+  font-family: var(--font-data);
+}
+
+.pd-habit-summary small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.pd-habit-row,
+.pd-deadline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pd-outcome {
+  font-size: 10px;
+  text-transform: capitalize;
+  background: var(--elevated);
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.pd-outcome[data-outcome="Done"] {
+  color: var(--success);
+  background: var(--success-surface);
+}
+
+.pd-note-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.pd-record-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  background: var(--brand-tint);
+  color: var(--brand-accent);
+}
+
+.pd-record {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pd-record strong {
+  font-size: 13px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-record small {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-note-row > svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.pd-money {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pd-money p,
+.pd-money small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.pd-money-value {
+  display: block;
+  font-family: var(--font-data);
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 500;
+  margin: 5px 0 15px;
+  overflow-wrap: anywhere;
+}
+
+.pd-money-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pd-money-details strong {
+  display: block;
+  font-family: var(--font-data);
+  font-size: 12px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.pd-overdue {
+  color: var(--error);
+  font-size: 12px;
+}
+
+.pd-deadline time {
+  font-family: var(--font-data);
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.pd-projects {
+  grid-column: 1 / -1;
+}
+
+.pd-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .pd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .pd-dashboard {
+    gap: 16px;
+  }
+
+  .pd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pd-panel,
+  .pd-capture {
+    padding: 16px;
+  }
+
+  .pd-greeting {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pd-capture-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pd-capture-actions > * {
+    justify-content: center;
+    font-size: 12px;
+  }
+}
+/* Personal workspace refinement */
+.pd-habit-controls {
+  margin-top: 8px;
+}
+
+.pd-habit-controls .ws-inline-actions {
+  gap: 5px;
+}
+
+.pd-habit-controls .hn-button {
+  font-size: 11px;
+  min-height: 32px;
+  padding: 5px 10px;
+}
+
+.pd-outcome[data-outcome="Done"] {
+  color: var(--success);
+}
+
+.ws-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.ws-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ws-sidebar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+
+@media (min-width: 58rem) {
+  .ws-sidebar .ws-nav a {
+    min-height: 36px;
+    padding-block: 6px;
+    font-size: 13px;
+  }
+
+  .ws-sidebar .ws-nav-group {
+    margin-block: 10px;
+  }
+
+  .ws-sidebar .ws-nav-group h2 {
+    margin-bottom: 5px;
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .ws-sidebar-bottom {
+    padding-top: 14px;
+  }
+}
+/* Habit action feedback */
+.pd-habit-controls .ws-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hn-habit-message {
+  margin-top: 6px;
+  color: var(--success);
+  font-size: 12px;
+}
+
+.pd-habit-controls button:disabled {
+  opacity: .55;
+}

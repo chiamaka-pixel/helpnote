@@ -1,0 +1,21 @@
+# Career documents and achievements specification
+
+## Editable documents and message templates
+
+Use owner-authored drafts, ordinary placeholders and the selected professional profile fields. Create, edit, duplicate, organize, copy and save versions of cover letters, application and internship/SIWES letters, referrals, recruiter and freelance introductions, networking and follow-up messages, interview thanks, offer acceptance/decline, mentorship and event enquiries, and hackathon recruitment. Resolve only approved placeholders such as recipient, company, job, skills, experience, date and contact fields. Show unresolved fields and permit manual customization. Save a version with [CV Studio’s revision rules](CV_STUDIO_SPECIFICATION.md). Export letters to selectable PDF and DOCX where feasible. Link the chosen draft/version to outreach or the submitted revision to an application. A copy action never sends a message.
+
+## Private file library
+
+A document has title, editable category, description, type and byte count, upload date, optional issue/expiry dates, private notes, archive state and typed associations to organization, application, event, achievement, project and contact. Categories cover CVs/letters, certificates, academic documents and transcripts, acceptance/recommendation letters, internship/SIWES and employment/offer documents, interview materials, event tickets and registrations, training, scholarships and fellowships.
+
+Proposed upload design uses private Storage with a server-created pending file-version row and opaque owner/document/version key. Upload directly using the owner session and tightly scoped object policy, then verify path, bytes, content signature and type before making it downloadable. Approve type and size limits before enabling uploads. Start by evaluating PDF, DOCX and supported image sources. Bound archive expansion, page count and parsing work. Treat embedded markup/scripts and imported HTML as untrusted. Extract in isolated browser workers where practical. Scanner and Groq remain independent, with audio transfer requiring explicit action.
+
+Keep document metadata, immutable file versions and editable generated drafts separate. Replacement creates a new version. Preserve bytes and access for historical submissions. Temporary pending objects expire through a bounded cleanup with retry and orphan detection. Archive/restore preserves links. Allow explicit downloads through an owner-authorized route that issues short-lived signed access to verified objects. Review archive access, expiry, retention, backup/restore and permanent deletion before implementation. Never expose signed URLs, private contents or tokens in logs, telemetry or default exports.
+
+## Achievements, certification and goals
+
+Track owner-entered, evidence-labelled employment and project achievements, participation, finalist/awards, certifications, courses, fellowships, scholarships, internships/SIWES, volunteer work, conference participation and recognition. Capture title/type, issuing organization, description, date, verification, certificate document, external credential ID or URL, expiry and links to events, projects, education, employment and skills. A saved event, application or incomplete course creates no achievement. Choose specific claims for CV/portfolio export. Certificate expiry can produce a reminder with explicit owner action.
+
+Use shared goals linked to tasks, projects, learning, opportunities or milestones. Capture title, purpose, priority, start/target/completion dates, state, success criteria and progress notes. Goals may include securing a placement, improving interviewing, attending an event, growing professional relationships, obtaining an evidenced certification or preparing portfolio/CV variants. Keep professional development history based on real entries and transitions. A missing measurement stays unknown.
+
+Offer selected achievement exports, career activity summaries and scoped JSON backup with preview of private fields. Test file ownership and content validation, replacement preserving submission versions, short-lived access, recovery and reconciliation, certificate expiry, archive/restore and export redaction. [Security and privacy](SECURITY_AND_PRIVACY.md)

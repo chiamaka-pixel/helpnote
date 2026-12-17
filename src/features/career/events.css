@@ -1,0 +1,10 @@
+.hn-event-card-grid,.hn-event-detail-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.hn-event-wide {grid-column:1/-1}
+.hn-event-filter-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hn-event-summary {display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.hn-event-pills {display:flex;gap:6px;flex-wrap:wrap}
+.hn-event-pills span {font-size:12px;border:1px solid var(--border,#7775);padding:4px 8px;border-radius:999px}
+.hn-event-summary p {font-size:13px;margin:0;line-height:1.5}
+.hn-event-summary h2 {font-size:1.13rem;margin:0}
+.hn-event-summary .ws-inline-actions {margin-top:4px}
+@media(max-width:850px) {.hn-event-card-grid,.hn-event-detail-grid,.hn-event-filter-grid{grid-template-columns:minmax(0,1fr)}}

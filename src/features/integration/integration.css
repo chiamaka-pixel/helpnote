@@ -1,0 +1,8 @@
+.hn-integration-section { min-width: 0; margin-block: 1rem; }
+.hn-integration-section h2 { font-size: 1rem; margin: 0 0 .75rem; }
+.hn-integration-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 180px),1fr)); gap: .75rem; }
+.hn-integration-card { display: grid; gap: .65rem; padding: 1rem; text-decoration: none; color: inherit; min-width: 0; }
+.hn-integration-card strong { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.hn-integration-card span { overflow-wrap: anywhere; }
+.hn-integration-dates { padding: 1rem; }
+.hn-integration-dates .ws-rows a { min-width: 0; overflow-wrap: anywhere; }

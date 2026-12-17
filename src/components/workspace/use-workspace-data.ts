@@ -1,14 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { applyThemePreference } from "@/components/appearance-select";
 import { audioMimeType, audioSaveError, reportAudioFailure, voiceBucket } from "@/features/recordings/audio";
 import { transcriptionEndpoint, type TranscriptionResponse, type TranscriptionSnapshot } from "@/features/recordings/transcription";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { isWorkspaceOwner } from "@/lib/supabase/config";
 import type { Update } from "@/lib/supabase/database";
-import { noteFromRow, preferencesFromRow, projectFromRow, recordingFromRow, result, taskFromRow } from "@/lib/supabase/workspace-data";
-import type { Note, Preferences, Project, Recording, Task, WorkspaceData } from "./model";
+import { noteFromRow, preferencesFromRow, recordingFromRow, result, taskFromRow } from "@/lib/supabase/workspace-data";
+import type { Note, Preferences, Recording, Task, WorkspaceData } from "./model";
 import { appendNoteText } from "./note-text";
 import { SaveConflict, useSaveQueue } from "./use-save-queue";
 
@@ -16,7 +16,26 @@ const defaultCategories = ["Personal", "Work", "Ideas"];
 
 export function useWorkspaceData(initial: WorkspaceData) {
   const [data, setData] = useState(initial);
+  const [lastTaskSnapshot, setLastTaskSnapshot] = useState(initial.tasks);
+  const [lastNoteSnapshot, setLastNoteSnapshot] = useState(initial.notes);
   const [savedNotes, setSavedNotes] = useState(initial.notes);
+  if (initial.tasks !== lastTaskSnapshot) {
+    setLastTaskSnapshot(initial.tasks);
+    setData((current) => ({ ...current, tasks: initial.tasks }));
+  }
+  if (initial.notes !== lastNoteSnapshot) {
+    setLastNoteSnapshot(initial.notes);
+    const previousIds = new Set(lastNoteSnapshot.map(({ id }) => id));
+    const received = initial.notes.filter(({ id }) => !previousIds.has(id));
+    if (received.length) {
+      const appendNew = (current: Note[]) => {
+        const ids = new Set(current.map(({ id }) => id));
+        return [...received.filter(({ id }) => !ids.has(id)), ...current];
+      };
+      setData((current) => ({ ...current, notes: appendNew(current.notes) }));
+      setSavedNotes(appendNew);
+    }
+  }
   const [busy, setBusy] = useState<string[]>([]);
   const [operationError, setOperationError] = useState("");
   const [previews, setPreviews] = useState<Record<string, string>>({});
@@ -27,6 +46,17 @@ export function useWorkspaceData(initial: WorkspaceData) {
   const creationIds = useRef(new Map<string, { signature: string; id: string }>());
   const audioDrafts = useRef(new Map<string, { blob: Blob; url: string }>());
   const saves = useSaveQueue();
+
+  useLayoutEffect(() => {
+    // Register new canonical notes created by server actions before the editor
+    // can submit changes. Keep local drafts and their revision tokens.
+    for (const note of initial.notes) {
+      if (!drafts.current.has(note.id)) {
+        drafts.current.set(note.id, note);
+        savedNoteRevisions.current.set(note.id, note.revision);
+      }
+    }
+  }, [initial.notes]);
 
   useEffect(() => {
     if (initial.preferences.theme) applyThemePreference(initial.preferences.theme);
@@ -47,7 +77,7 @@ export function useWorkspaceData(initial: WorkspaceData) {
     };
   }, []);
 
-  function setCollection<Key extends "notes" | "tasks" | "projects" | "recordings">(
+  function setCollection<Key extends "notes" | "tasks" | "recordings">(
     key: Key, change: (items: WorkspaceData[Key]) => WorkspaceData[Key],
   ) {
     setData((current) => ({ ...current, [key]: change(current[key]) }));
@@ -222,27 +252,6 @@ export function useWorkspaceData(initial: WorkspaceData) {
       const { error } = await browserSupabase().from("tasks").delete().eq("id", id);
       if (error) throw error;
       setCollection("tasks", (items) => items.filter((task) => task.id !== id));
-      return true;
-    });
-  }
-
-  function createProject(values: Omit<Project, "id">) {
-    return operate("create-project", "Could not create the project. Try again.", async () => {
-      const client = browserSupabase();
-      const id = createId("project", values);
-      const { error } = await client.from("projects").upsert({ ...values, id }, { onConflict: "id", ignoreDuplicates: true });
-      if (error) throw error;
-      const project = projectFromRow(result(await client.from("projects").select("*").eq("id", id).single()));
-      creationIds.current.delete("project");
-      setCollection("projects", (items) => [project, ...items.filter((item) => item.id !== id)]);
-      return id;
-    });
-  }
-
-  function updateProject(id: string, changes: Partial<Omit<Project, "id">>) {
-    return operate(id, "Could not save the project. Try again.", async () => {
-      const row = result(await browserSupabase().from("projects").update(changes).eq("id", id).select("*").single());
-      setCollection("projects", (items) => items.map((item) => item.id === id ? projectFromRow(row) : item));
       return true;
     });
   }
@@ -439,7 +448,7 @@ export function useWorkspaceData(initial: WorkspaceData) {
     busy, operationError, clearError: () => setOperationError(""), saves, previews,
     hasPendingWork: busy.length > 0 || Object.keys(previews).length > 0 ||
       Object.values(saves.statuses).some(({ status }) => status !== "saved"),
-    createNote, updateNote, appendToNote, removeNote, createTask, updateTask, toggleTask, removeTask, createProject, updateProject,
+    createNote, updateNote, appendToNote, removeNote, createTask, updateTask, toggleTask, removeTask,
     addRecording, uploadRecording, removeRecording, updateRecording, applyTranscription, transcribeRecording, updatePreferences,
   };
 }

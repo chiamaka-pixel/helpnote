@@ -9,9 +9,10 @@ import { FormLabel, Select, TextInput } from "@/components/ui/fields";
 import { Alert } from "@/components/ui/feedback";
 import { textDocument } from "@/components/workspace/note-text";
 import { useWorkspace } from "@/components/workspace/session";
+import { projectOptionLabel, type ProjectOption } from "@/features/projects/project-model";
 
-export function SaveScan({ text, sourceName, locked }: { text: string; sourceName: string; locked: boolean }) {
-  const { notes, categoryNames, projects, createNote, appendToNote, saves } = useWorkspace();
+export function SaveScan({ text, sourceName, locked, projects }: { text: string; sourceName: string; locked: boolean; projects: ProjectOption[] }) {
+  const { notes, categoryNames, createNote, appendToNote, saves } = useWorkspace();
   const target = useSearchParams().get("append") ?? "";
   const intended = notes.some(({ id }) => id === target) ? target : "";
   const [mode, setMode] = useState(intended ? "append" : "create");
@@ -94,7 +95,7 @@ export function SaveScan({ text, sourceName, locked }: { text: string; sourceNam
             <Select id="scan-project" value={projectValue} onChange={(event) => setProject(event.target.value)}>
               {append && <option value="__keep">Keep current project</option>}
               <option value="">No project</option>
-              {projects.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+              {projects.map((item) => <option key={item.id} value={item.id}>{projectOptionLabel(item)}</option>)}
             </Select></div>
         </div>
         {append && <p>Text is added at the end. Existing content and formatting are preserved.</p>}

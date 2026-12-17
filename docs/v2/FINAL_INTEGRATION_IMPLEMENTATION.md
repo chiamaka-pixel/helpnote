@@ -1,0 +1,10 @@
+# V2 final workspace integration
+
+Migration 02900 adds three read-only, authenticated, security-invoker RPCs. They use existing records and RLS; no table or data migration, background worker, paid AI, or automatic task creation is introduced.
+
+- Global Search includes job listings/applications, tech events, education terms/courses/activities/placements/logbooks, developer learning/snippets, CV drafts, freelance clients/engagements/documents/activities and invoices. Search uses record labels and selected non-secret metadata, not CV contents, source code, financial receipts or message bodies. Active records only, maximum 15 per new group. Job links use the existing filtered list/detail route; confirm selection during browser testing.
+- Calendar includes bounded source dates for active opportunities, follow-ups, scheduled interviews, event registration/start/submission, academic activity, learning targets, client targets/follow-ups and unpaid issued invoices. Date-only values remain on their recorded day; interview instants use workspace time zone. An explicitly linked task on the same day replaces the projected source date. Archived, cancelled or inapplicable records are excluded according to lifecycle. Linked dates are not reminders: use source actions to create/sync canonical tasks; existing task reminder lifecycle remains unchanged.
+- The Personal dashboard includes today's additional linked commitments. Career and Studio dashboards display real owner-scoped counts. The reminders page shows a distinct 30-day source date panel.
+- No automated event scraping or study question generation. Education's existing course and SIWES data is unchanged; the separate Course Library / Study Centre plan is deferred.
+
+Verify migrations with the complete disposable upgrade suite and validate source dates, job links, filters, reload, responsive layout, existing Tasks/Notes/Scanner/Voice Notes, CV print, freelance and invoice workflows before a release. Preserve the existing local branch and production baseline. Hosted backup/restore, commercial eligibility, inventory import, deployment and merge remain separately authorized gates.

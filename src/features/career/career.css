@@ -1,0 +1,20 @@
+.ws-directory-controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-block-end: var(--space-4); }
+.ws-directory-search { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-block-end: var(--space-4); }
+.ws-directory-search .ws-field, .ws-directory-link-form .ws-field { flex: 1 1 12rem; }
+.ws-directory-results { padding: 0; overflow: hidden; }
+.ws-directory-results li + li { border-block-start: 1px solid var(--border); }
+.ws-directory-results a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.ws-directory-results a:hover { background: var(--hover); }
+.ws-directory-results small, .ws-directory-secondary { color: var(--text-secondary); }
+.ws-directory-results span:first-child { overflow-wrap: anywhere; }
+.ws-directory-pagination, .ws-directory-form { margin-block-start: var(--space-4); }
+.ws-directory-form { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-4); }
+.ws-directory-form fieldset { inline-size: 100%; }
+.ws-directory-affiliations { display: grid; gap: var(--space-3); margin-block-start: var(--space-5); }
+.ws-directory-affiliations li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); border-block-end: 1px solid var(--border); }
+.ws-directory-link-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.ws-career-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4); }
+.ws-career-card { display: grid; gap: var(--space-2); padding: var(--space-4); }
+.ws-career-card:hover { border-color: var(--brand-accent); }
+.ws-career-card > strong { font-family: var(--font-mono, monospace); font-size: var(--type-page); }
+.ws-directory-description { white-space: pre-line; overflow-wrap: anywhere; }

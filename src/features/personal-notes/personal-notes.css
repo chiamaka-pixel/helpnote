@@ -1,0 +1,3 @@
+.ws-personal-history { padding: var(--space-4); }
+.ws-personal-history .ws-rows time { display: block; color: var(--text-muted); font-size: var(--type-caption); }
+.ws-personal-pages { display: flex; flex-wrap: wrap; gap: var(--space-4); padding-block-start: var(--space-3); }

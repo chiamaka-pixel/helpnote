@@ -1,0 +1,773 @@
+[
+  {
+    "inventory_key": "P01",
+    "metadata": {
+      "project_type": "personal",
+      "industry": "developer marketing"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p01-professional-developer-portfolio/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p01-professional-developer-portfolio/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p01-professional-developer-portfolio/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p01-professional-developer-portfolio/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p01-professional-developer-portfolio/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p01-professional-developer-portfolio/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": [
+        "https://github.com/chiamaka-pixel/portfolio"
+      ]
+    },
+    "milestones": [
+      "Verify canonical URL and assets",
+      "curate rights-cleared case studies",
+      "validate navigation, contrast and mobile",
+      "publish approved public build",
+      "schedule link maintenance"
+    ],
+    "decisions": [
+      "Confirm canonical portfolio identity and active version."
+    ],
+    "status_evidence": "Active · owner-reported"
+  },
+  {
+    "inventory_key": "P02",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "private productivity"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p02-helpnote/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p02-helpnote/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p02-helpnote/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p02-helpnote/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p02-helpnote/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p02-helpnote/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/helpnote"
+      ],
+      "review": []
+    },
+    "milestones": [
+      "Preserve v1",
+      "review inventory evidence",
+      "rehearse selected import and rollback",
+      "review project workspace UX and recovery",
+      "separately authorize deployment",
+      "observe usage and storage limits"
+    ],
+    "decisions": [
+      "Review v2 import staging, recovery and workspace release scope."
+    ],
+    "status_evidence": "v1.0.0 deployed · v2 locally implemented through 2.0B"
+  },
+  {
+    "inventory_key": "P03",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "travel and hospitality"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p03-hotel-booking-marketplace/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p03-hotel-booking-marketplace/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p03-hotel-booking-marketplace/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p03-hotel-booking-marketplace/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p03-hotel-booking-marketplace/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p03-hotel-booking-marketplace/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Confirm source ownership and use case",
+      "trace candidate’s availability boundary",
+      "design property and hold model",
+      "pilot search/reservation with synthetic inventory",
+      "test cancellation/support",
+      "reassess paused work"
+    ],
+    "decisions": [
+      "Confirm legacy folder lineage and permitted reuse."
+    ],
+    "status_evidence": "Paused · owner-reported"
+  },
+  {
+    "inventory_key": "P04",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "creator operations"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p04-tech-creator-studio/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p04-tech-creator-studio/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p04-tech-creator-studio/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p04-tech-creator-studio/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p04-tech-creator-studio/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p04-tech-creator-studio/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/tech-creator-studio"
+      ],
+      "review": []
+    },
+    "milestones": [
+      "Capture a reproducible baseline",
+      "confirm editorial workflow",
+      "validate clip lifecycle and content deletion",
+      "pilot manual performance entry",
+      "document hosting/storage and creator support"
+    ],
+    "decisions": [
+      "Reconcile local and remote versions before resuming."
+    ],
+    "status_evidence": "Paused · owner-reported"
+  },
+  {
+    "inventory_key": "P05",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "education administration"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p05-schoolhub/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p05-schoolhub/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p05-schoolhub/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p05-schoolhub/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p05-schoolhub/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p05-schoolhub/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/-schoolhub",
+        "https://github.com/chiamaka-pixel/schoolhub-frontend"
+      ],
+      "review": []
+    },
+    "milestones": [
+      "Pin backend/frontend revisions",
+      "verify endpoints and tenant isolation",
+      "rehearse a school setup and fee reconciliation",
+      "document training, backup/restore and approved pilot",
+      "maintain role regression tests"
+    ],
+    "decisions": [
+      "Confirm current deployment and completion criteria."
+    ],
+    "status_evidence": "Reported completed · owner-reported"
+  },
+  {
+    "inventory_key": "P06",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "logistics operations"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p06-dispatchpro/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p06-dispatchpro/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p06-dispatchpro/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p06-dispatchpro/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p06-dispatchpro/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p06-dispatchpro/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/dispatchpro"
+      ],
+      "review": []
+    },
+    "milestones": [
+      "Correlate verified revisions",
+      "exercise tenant and job workflow using synthetic addresses",
+      "prove event ordering and failed-delivery handling",
+      "review deployment health and privacy",
+      "publish a runbook for support"
+    ],
+    "decisions": [
+      "Confirm delivery acceptance and current deployment."
+    ],
+    "status_evidence": "Reported completed · owner-reported"
+  },
+  {
+    "inventory_key": "P07",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "fashion commerce"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p07-kora-and-thread/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p07-kora-and-thread/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p07-kora-and-thread/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p07-kora-and-thread/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p07-kora-and-thread/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p07-kora-and-thread/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/kora-and-thread"
+      ],
+      "review": []
+    },
+    "milestones": [
+      "Verify variant availability, stock reservation and concurrent sandbox checkout",
+      "Verify checkout callbacks, refund behavior and payment reconciliation",
+      "Verify fulfillment transitions, order access and recovery from errors",
+      "Run end-to-end desktop and mobile order and refund tests",
+      "Verify hosted revision, deployment configuration and rollback evidence"
+    ],
+    "decisions": [
+      "Development is paused. Verify payment, fulfillment and deployment readiness if work resumes."
+    ],
+    "status_evidence": "Paused · owner-confirmed in 2.0D.2"
+  },
+  {
+    "inventory_key": "P08",
+    "metadata": {
+      "project_type": "personal",
+      "industry": "event gifting"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p08-birthday-wishlist/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p08-birthday-wishlist/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p08-birthday-wishlist/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p08-birthday-wishlist/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p08-birthday-wishlist/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p08-birthday-wishlist/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/birthday-wishlist"
+      ],
+      "review": [
+        "https://github.com/chiamaka-pixel/goodysleek-birthday-wishlist"
+      ]
+    },
+    "milestones": [
+      "Confirm which release is canonical",
+      "rehearse callback and private analytics",
+      "expire or archive event data through an owner-approved policy",
+      "retain a sanitized reference"
+    ],
+    "decisions": [
+      "Confirm the role of the alternate wishlist repository."
+    ],
+    "status_evidence": "Reported completed · owner-reported"
+  },
+  {
+    "inventory_key": "P09",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "healthcare referrals"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p09-carebridge/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p09-carebridge/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p09-carebridge/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p09-carebridge/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p09-carebridge/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p09-carebridge/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Validate referral handoff",
+      "define allowed payload and states",
+      "prototype acknowledgement and exceptions",
+      "test tenant boundaries and patient-data substitutes",
+      "document integration and compliance prerequisites"
+    ],
+    "decisions": [
+      "Confirm referral roles and permitted patient data."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P10",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "pharmacy inventory"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p10-stocksure/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p10-stocksure/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p10-stocksure/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p10-stocksure/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p10-stocksure/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p10-stocksure/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Confirm pharmacy glossary",
+      "validate receipt and issue flows",
+      "prototype batch ledger and stock count",
+      "test concurrent adjustments and expiry dates",
+      "run an approved inventory-only pilot"
+    ],
+    "decisions": [
+      "Confirm stock sources, expiry rules and pharmacy scope."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P11",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "health-insurance operations"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p11-hmotrack/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p11-hmotrack/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p11-hmotrack/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p11-hmotrack/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p11-hmotrack/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p11-hmotrack/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Confirm process and responsible parties",
+      "map existing statuses and evidence",
+      "choose narrow case type",
+      "test synthetic status transitions, access and export",
+      "agree rollout and reconciliation"
+    ],
+    "decisions": [
+      "Confirm payer scope and relationship, if any, to ClaimWise Health."
+    ],
+    "status_evidence": "Planned · scope awaiting confirmation"
+  },
+  {
+    "inventory_key": "P12",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "service operations"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p12-queueless/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p12-queueless/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p12-queueless/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p12-queueless/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p12-queueless/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p12-queueless/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Confirm real wait-floor workflow",
+      "prototype shared token/display",
+      "test two operators and bad connectivity",
+      "pilot one service desk",
+      "review fairness and reporting"
+    ],
+    "decisions": [
+      "Confirm the pilot venue and accessible fallback."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P13",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "healthcare coordination concept"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p13-medlink/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p13-medlink/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p13-medlink/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p13-medlink/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p13-medlink/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p13-medlink/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Validate identity and purpose",
+      "define boundaries versus other health concepts",
+      "prototype chosen workflow",
+      "test access restrictions",
+      "review privacy and deployment implications"
+    ],
+    "decisions": [
+      "Confirm scope and distinction from other health tools."
+    ],
+    "status_evidence": "Planned · product scope unknown"
+  },
+  {
+    "inventory_key": "P14",
+    "metadata": {
+      "project_type": "learning",
+      "industry": "nursing education"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p14-nurselife-simulator/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p14-nurselife-simulator/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p14-nurselife-simulator/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p14-nurselife-simulator/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p14-nurselife-simulator/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p14-nurselife-simulator/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Agree learning outcome and oversight",
+      "draft fictional scenario",
+      "prototype accessible branching",
+      "review rubric and debrief with educators",
+      "assess pilot feedback and revise"
+    ],
+    "decisions": [
+      "Confirm clinical education reviewer and learner group."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P15",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "reception operations"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p15-front-desk-manager/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p15-front-desk-manager/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p15-front-desk-manager/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p15-front-desk-manager/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p15-front-desk-manager/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p15-front-desk-manager/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Confirm vertical",
+      "shadow a desk shift",
+      "define minimal fields",
+      "prototype check-in/handoff",
+      "test correction and permissions",
+      "approve retention and support runbook"
+    ],
+    "decisions": [
+      "Confirm facility type and visitor data retention."
+    ],
+    "status_evidence": "Planned · target facility unknown"
+  },
+  {
+    "inventory_key": "P16",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "healthcare administration"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p16-healthcare-management-portal/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p16-healthcare-management-portal/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p16-healthcare-management-portal/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p16-healthcare-management-portal/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p16-healthcare-management-portal/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p16-healthcare-management-portal/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Map scope and minimum data",
+      "define privilege matrix",
+      "prototype bounded workflow",
+      "test synthetic multi-facility isolation and backup",
+      "independent data-protection review before pilot"
+    ],
+    "decisions": [
+      "Confirm role matrix and data scope."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P17",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "financial workflow concept"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p17-payflow/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p17-payflow/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p17-payflow/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p17-payflow/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p17-payflow/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p17-payflow/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Clarify product mode",
+      "define review state machine",
+      "model simulation and reconciliation",
+      "test duplicates and reversals",
+      "obtain financial and legal sign-off before changing scope"
+    ],
+    "decisions": [
+      "Confirm whether the product records or moves money."
+    ],
+    "status_evidence": "Planned · scope awaiting confirmation"
+  },
+  {
+    "inventory_key": "P18",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "electronics retail"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p18-gadget-e-commerce-platform/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p18-gadget-e-commerce-platform/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p18-gadget-e-commerce-platform/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p18-gadget-e-commerce-platform/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p18-gadget-e-commerce-platform/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p18-gadget-e-commerce-platform/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [
+        "https://github.com/chiamaka-pixel/tgadget-store"
+      ],
+      "review": []
+    },
+    "milestones": [
+      "Confirm scope and readiness",
+      "verify front/back contract at pinned revisions",
+      "run sandbox payment and warehouse cases",
+      "add support and returns runbook",
+      "obtain approved release evidence"
+    ],
+    "decisions": [
+      "Reconcile the planned status with current implementation."
+    ],
+    "status_evidence": "Planned · inventory default. Implementation evidence exists."
+  },
+  {
+    "inventory_key": "P19",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "trading or financial analysis concept"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p19-tradewise/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p19-tradewise/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p19-tradewise/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p19-tradewise/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p19-tradewise/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p19-tradewise/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Choose journal vs simulation",
+      "define data licensing and measures",
+      "prototype with offline market fixtures",
+      "test calculations and disclaimers",
+      "assess legal constraints before broader release"
+    ],
+    "decisions": [
+      "Confirm whether scope covers analysis, simulation or execution."
+    ],
+    "status_evidence": "Planned · operating mode unconfirmed"
+  },
+  {
+    "inventory_key": "P21",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "digital audio"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p21-music-streaming-platform/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p21-music-streaming-platform/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p21-music-streaming-platform/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p21-music-streaming-platform/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p21-music-streaming-platform/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p21-music-streaming-platform/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Validate content rights",
+      "test playback codecs",
+      "prototype metadata/search",
+      "exercise signed delivery and takedowns",
+      "measure usage and only then plan scale"
+    ],
+    "decisions": [
+      "Confirm rights-cleared catalog and initial audience."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P22",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "training and skills tracking"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p22-skillroute/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p22-skillroute/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p22-skillroute/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p22-skillroute/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p22-skillroute/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p22-skillroute/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Interview target learners and mentors",
+      "model route and evidence",
+      "validate a manually curated route",
+      "test prerequisite cycles and accessible navigation",
+      "assess light publishing support"
+    ],
+    "decisions": [
+      "Confirm learners, assessors and evidence requirements."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P23",
+    "metadata": {
+      "project_type": "personal",
+      "industry": "event storytelling"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p23-julia-and-kenneth/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p23-julia-and-kenneth/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p23-julia-and-kenneth/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p23-julia-and-kenneth/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p23-julia-and-kenneth/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p23-julia-and-kenneth/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Confirm local directory and rights",
+      "define sharing and accessibility",
+      "validate lightweight renderer",
+      "review owner-approved sample content",
+      "decide whether to publish or retain privately"
+    ],
+    "decisions": [
+      "Confirm checkout identity and media-sharing permissions."
+    ],
+    "status_evidence": "Planned · inventory default. Local candidate source exists."
+  },
+  {
+    "inventory_key": "P24",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "sports analytics concept"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p24-betsense/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p24-betsense/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p24-betsense/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p24-betsense/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p24-betsense/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p24-betsense/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Clarify intended audience and jurisdiction",
+      "verify data rights",
+      "design a historical-only experiment",
+      "evaluate calibration and leakage",
+      "review wording and applicable requirements before publication"
+    ],
+    "decisions": [
+      "Confirm sports data rights and scope."
+    ],
+    "status_evidence": "Planned · use and audience need confirmation"
+  },
+  {
+    "inventory_key": "P20",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "vehicle listings and enquiries"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p20-car-e-commerce-website/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p20-car-e-commerce-website/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p20-car-e-commerce-website/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p20-car-e-commerce-website/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p20-car-e-commerce-website/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p20-car-e-commerce-website/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Validate seller/owner scope",
+      "confirm listing fields",
+      "prototype filters/enquiries",
+      "test unauthorized edits and stale inventory",
+      "trial with an approved catalog, then review operational support"
+    ],
+    "decisions": [
+      "Confirm inventory sources and dealer or marketplace scope."
+    ],
+    "status_evidence": "Planned · no source matched"
+  },
+  {
+    "inventory_key": "P25",
+    "metadata": {
+      "project_type": "software_product",
+      "industry": "people operations"
+    },
+    "documentation": [
+      "docs/v2/portfolio/projects/p25-employee-appraisal-management-system/PROJECT_BRIEF.md",
+      "docs/v2/portfolio/projects/p25-employee-appraisal-management-system/PRODUCT_REQUIREMENTS.md",
+      "docs/v2/portfolio/projects/p25-employee-appraisal-management-system/SYSTEM_ARCHITECTURE.md",
+      "docs/v2/portfolio/projects/p25-employee-appraisal-management-system/DEVELOPMENT_ROADMAP.md",
+      "docs/v2/portfolio/projects/p25-employee-appraisal-management-system/COMMERCIAL_PLAN.md",
+      "docs/v2/portfolio/projects/p25-employee-appraisal-management-system/EVIDENCE_AND_RESOURCES.md"
+    ],
+    "repositories": {
+      "confirmed": [],
+      "review": []
+    },
+    "milestones": [
+      "Document assessment policy",
+      "prototype a single cycle and correction flow",
+      "test privacy across reporting lines",
+      "validate user acceptance",
+      "agree retention and support before rollout"
+    ],
+    "decisions": [
+      "Confirm review roles, retention and appeal process."
+    ],
+    "status_evidence": "Planned · no source matched"
+  }
+]

@@ -1,0 +1,21 @@
+# Free-tier and cost analysis
+
+Provider documentation review on December 15, 2026. These are published limits, not a measurement of the owner's account. Recheck eligibility and quota before each deployment.
+
+| Component | Fit and constraints | Free response |
+| --- | --- | --- |
+| Vercel | Hobby is for personal non-commercial use. Business use, even of a private workspace, needs terms review before operational client billing or product work. Function, bandwidth and cron quotas can constrain OCR assets and scheduling. | Keep qualifying personal usage within quotas. For commercial use or if classification is uncertain, evaluate owner-operated Next.js on existing hardware with HTTPS and access controls, or obtain explicit approval for eligible hosting. Local-only use avoids new hosting spend but sacrifices always-on access. [Hobby](https://vercel.com/docs/plans/hobby) · [Fair use](https://vercel.com/docs/limits/fair-use-guidelines) |
+| Supabase | Free lists 500 MB database, 1 GB Storage, 5 GB included egress and pausing after a week of inactivity. Automatic backups and PITR are excluded. | Limit audio sizes, show usage, budget for exports, and retain offline encrypted backups. Use local fixtures instead of duplicating data. [Pricing](https://supabase.com/pricing) · [Backups](https://supabase.com/docs/guides/platform/backups) |
+| Groq | The published free limits for `whisper-large-v3-turbo` are 10 requests/minute, 100/day, 1,800 audio seconds/hour and 7,200/day. Repo caps transcription at 25 MB and uses explicit requests. Storage accepts 25 MiB, so a playable file can exceed the provider cap. | Verify the project’s account limits. Preserve manual and editable transcripts when quota or network fails. Do not retry automatically. [Speech to text](https://console.groq.com/docs/speech-to-text) · [Rate limits](https://console.groq.com/docs/rate-limits) |
+| OCR, search and exports | Browser Tesseract/PDF.js and PDF print, Markdown, CSV and JSON require no paid API. Cost is browser CPU, worker bandwidth, local memory and database search indexes. | Lazy-load assets, bound scanner input, use paginated SQL and document local layout/device limits. |
+| Recovery and notifications | In-app due items function without an external sender. Recovery and closed-app notifications depend on mail/push facilities and an available scheduler. Default Supabase SMTP has audience/rate restrictions. | Use verified compatible SMTP if available with no paid commitment. Keep in-app reminders as baseline and defer push when dependable scheduling is unavailable. [SMTP](https://supabase.com/docs/guides/auth/auth-smtp) · [Vercel schedules](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing) |
+
+## Career and Events cost plan
+
+Manual capture, editable templates, local extraction, printable PDF, rule-based tailoring, indexed PostgreSQL and in-app reminders require no new AI or discovery services. Groq remains limited to explicit audio transcription. Heavy parsers load only in the import workflow.
+
+Budget database/index bytes, originals and immutable file versions, exports, Storage egress, backup copies, OCR bandwidth and browser memory. Apply approved file and report limits and keep existing records readable/exportable at quota boundaries. Start with manual bookmarks and defer external scheduling or sync. Confirm actual account quotas and personal/commercial hosting eligibility before release.
+
+Planning baseline is zero incremental service fees for eligible use within quotas. Published starting prices are US$20/month for Vercel Pro and US$25/month for Supabase Pro, about US$45/month if both are necessary, before applicable usage and taxes. SMTP, backup/PITR, storage, egress and self-hosting power are separate potential expenses. Request an owner-approved cost ceiling and current quote before any plan change. NGN exchange and tax can change the effective cost. [Vercel pricing](https://vercel.com/pricing) · [Supabase pricing](https://supabase.com/pricing)
+
+Example capacity planning with a 1 GB allocation and 5 MB average clips implies around 200 clips before headroom, excluding other objects and overhead. Measure actual bytes and count play/download egress separately. Propose 70% owner-visible review and 90% warning thresholds, retaining export and safe local audio download at limits.

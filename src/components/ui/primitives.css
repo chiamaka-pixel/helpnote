@@ -12,7 +12,7 @@
 .hn-appearance:not([data-ready]) { visibility: hidden; }
 
 .hn-button {
-  --button-background: var(--primary);
+  --button-background: var(--brand-gradient);
   --button-foreground: var(--on-primary);
   --button-hover: var(--primary-hover);
   --button-pressed: var(--primary-pressed);

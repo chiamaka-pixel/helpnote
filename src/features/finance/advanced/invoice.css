@@ -1,0 +1,14 @@
+.hn-invoice-tabs,.hn-invoice-heading {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hn-invoice-heading {justify-content:space-between}
+.hn-invoice-tabs a,.hn-invoice a.hn-button {text-decoration:none}
+.hn-invoice-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px}
+.hn-invoice-metrics strong {font-size:1.05rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.hn-invoice-lines {display:grid;gap:10px;padding:12px;border:1px solid var(--border,#7775);border-radius:10px}
+.hn-invoice-line {display:grid;grid-template-columns:minmax(120px,2fr) minmax(70px,.65fr) minmax(100px,1fr) auto;gap:8px;align-items:end}
+.hn-invoice-parties {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hn-invoice-table {border-collapse:collapse;width:100%;margin:16px 0;table-layout:auto;font-variant-numeric:tabular-nums;font-size:10pt}
+.hn-invoice-table th,.hn-invoice-table td {border-bottom:1px solid #d6d6d6;padding:7px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
+.hn-invoice-paper-total {text-align:right;font-size:14pt}
+.hn-invoice-memo {white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:800px){.hn-invoice-line {grid-template-columns:repeat(2,minmax(0,1fr))}.hn-invoice-line label:first-child {grid-column:1/-1}.hn-invoice-parties {grid-template-columns:1fr}.hn-invoice-table{font-size:9pt}.hn-invoice-table td,.hn-invoice-table th {padding:4px}}
+@media print {.hn-invoice-parties {grid-template-columns:repeat(2,minmax(0,1fr))}.hn-invoice-table tr{break-inside:avoid}}
